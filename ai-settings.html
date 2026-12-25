@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dr.AIMSS AI Assistant - Settings & Token Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FAF8FA;
+      --surface: #FFFFFF;
+      --surface-card: #FFFFFF;
+      --line: #E4DCE4;
+      --line-glow: rgba(194, 24, 91, 0.28);
+      --accent: #C2185B;
+      --accent-gradient: linear-gradient(135deg, #C2185B, #1E3A5F);
+      --ink: #1D1715;
+      --muted: #6E615A;
+      --muted-dark: #4E433E;
+      --success: #C2185B;
+      --error: #C2185B;
+      --warning: #1E3A5F;
+      --radius: 20px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Outfit', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 40px 20px;
+      flex: 1;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 40px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 24px;
+    }
+
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logo-img {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 15px rgba(0, 229, 204, 0.3);
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      background: var(--accent-gradient);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.02em;
+    }
+
+    p.subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .btn-back {
+      padding: 10px 20px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--ink);
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 0.85rem;
+      transition: all 0.25s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-back:hover {
+      background: rgba(0, 229, 204, 0.1);
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateX(-3px);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+
+    @media (min-width: 768px) {
+      .grid {
+        grid-template-columns: 1.2fr 1.8fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 30px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--accent-gradient);
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .input-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    select {
+      width: 100%;
+      background: #FFFFFF;
+      border: 1px solid #D4C8D4;
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      color: var(--ink);
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(194, 24, 91, 0.12);
+    }
+
+    select option {
+      background: #FFFFFF;
+      color: var(--ink);
+      padding: 12px;
+    }
+
+    .btn-action {
+      background: #C2185B;
+      color: #FFFFFF;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 12px 20px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.25s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .btn-action:hover {
+      background: #9B1148;
+      box-shadow: 0 8px 20px rgba(194, 24, 91, 0.22);
+      transform: translateY(-1.5px);
+    }
+
+    .btn-secondary {
+      background: #FAF8FA;
+      border: 1px solid #D4C8D4;
+      color: #C2185B;
+    }
+
+    .btn-secondary:hover {
+      background: #F3EFF3;
+      border-color: var(--accent);
+      color: #9B1148;
+    }
+
+    .status-msg {
+      font-size: 0.82rem;
+      font-weight: 600;
+      min-height: 20px;
+      transition: color 0.2s;
+    }
+    .status-msg.loading { color: var(--warning); }
+    .status-msg.success { color: var(--success); }
+    .status-msg.error { color: var(--error); }
+
+    .token-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 500px) {
+      .token-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .token-card {
+      background: var(--surface-card);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: var(--radius-sm);
+      padding: 20px;
+      text-align: center;
+      transition: all 0.3s;
+    }
+
+    .token-card:hover {
+      border-color: var(--line);
+      background: rgba(0, 229, 204, 0.02);
+      transform: translateY(-2px);
+    }
+
+    .token-val {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 4px;
+      letter-spacing: -0.01em;
+    }
+
+    .token-card.total .token-val {
+      background: var(--accent-gradient);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .token-lbl {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .meter-container {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .meter-bar {
+      height: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .meter-fill-prompt {
+      height: 100%;
+      background: #C2185B;
+      transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .meter-fill-comp {
+      height: 100%;
+      background: #1E3A5F;
+      transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .meter-legend {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+    .legend-dot.prompt { background: #C2185B; }
+    .legend-dot.comp { background: #1E3A5F; }
+
+    .usage-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      padding-top: 20px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .month-selector-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* View toggle: Monthly / Yearly */
+    .view-toggle {
+      display: flex;
+      background: rgba(0,0,0,0.4);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .view-toggle button {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font: 600 0.78rem 'Outfit',sans-serif;
+      padding: 6px 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .view-toggle button.active {
+      background: var(--accent);
+      color: #000;
+      border-radius: 6px;
+    }
+
+    .month-select {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 6px 12px;
+      color: #fff;
+      font-size: 0.82rem;
+      outline: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-reset {
+      background: transparent;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: var(--error);
+      border-radius: var(--radius-sm);
+      padding: 8px 16px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .btn-reset:hover {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: var(--error);
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.2);
+    }
+
+    /* Requests sub-stat */
+    .requests-stat {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      padding: 8px 16px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 8px;
+    }
+    .requests-stat strong { color: var(--accent); }
+
+    /* Supabase sync badge */
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(16,185,129,0.1);
+      border: 1px solid rgba(16,185,129,0.25);
+      color: #10b981;
+    }
+    .sync-badge.syncing { color: var(--warning); background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.25); }
+    .sync-badge.error   { color: var(--error);   background: rgba(239,68,68,0.1);   border-color: rgba(239,68,68,0.25); }
+
+    /* Yearly summary row */
+    .yearly-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(100px,1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .yr-card {
+      background: rgba(0,229,204,0.04);
+      border: 1px solid rgba(0,229,204,0.12);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+    .yr-val { font-size: 1.1rem; font-weight: 800; color: var(--accent); }
+    .yr-lbl { font-size: 0.66rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin-top: 2px; }
+
+    /* Password modal */
+    .pwd-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 9999;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .pwd-overlay.open { opacity: 1; pointer-events: all; }
+    .pwd-modal {
+      background: #0b0b18;
+      border: 1px solid rgba(239,68,68,0.35);
+      border-radius: 18px;
+      padding: 32px;
+      width: 340px;
+      max-width: 90vw;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(239,68,68,0.15);
+      transform: scale(0.94); transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .pwd-overlay.open .pwd-modal { transform: scale(1); }
+    .pwd-modal h3 { font-size: 1.1rem; font-weight: 800; color: var(--ink); margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+    .pwd-modal p  { font-size: 0.83rem; color: var(--muted); margin-bottom: 20px; line-height: 1.5; }
+    .pwd-input {
+      width: 100%; background: #FFFFFF; border: 1px solid #D4C8D4;
+      border-radius: 10px; padding: 12px 16px; color: var(--ink); font: 700 1.1rem 'Outfit',sans-serif;
+      letter-spacing: 0.3em; text-align: center; outline: none; font-family: inherit;
+      transition: border-color 0.2s;
+    }
+    .pwd-input:focus { border-color: var(--error); }
+    .pwd-input.shake { animation: pwdShake 0.35s ease; }
+    @keyframes pwdShake {
+      0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 60%{transform:translateX(8px)} 80%{transform:translateX(-4px)}
+    }
+    .pwd-error { font-size: 0.78rem; color: var(--error); font-weight: 700; min-height: 18px; margin-top: 8px; text-align: center; }
+    .pwd-actions { display: flex; gap: 10px; margin-top: 18px; }
+    .pwd-actions button { flex: 1; padding: 10px; border-radius: 8px; font: 700 0.85rem 'Outfit',sans-serif; cursor: pointer; transition: all 0.2s; }
+    .pwd-cancel { background: #FAF8FA; border: 1px solid #E4DCE4; color: var(--muted); }
+    .pwd-cancel:hover { background: #F3EFF3; color: var(--ink); }
+    .pwd-confirm { background: rgba(194,24,91,0.1); border: 1px solid rgba(194,24,91,0.3); color: #C2185B; }
+    .pwd-confirm:hover { background: #C2185B; color: #FFFFFF; }
+
+    .model-info-box {
+      background: #FAF8FA;
+      border: 1px solid #E4DCE4;
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .model-info-box strong { color: var(--ink); }
+  </style>
+  <link rel="stylesheet" href="assets/css/theme-academic.css?v=3" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-title">
+        <img src="assets/images/logo.jpg" alt="Logo" class="logo-img" onerror="this.src='assets/images/ai-bot.png'">
+        <div>
+          <h1>Dr.AIMSS AI Settings</h1>
+          <p class="subtitle">Select your preferred model and track token usage</p>
+        </div>
+      </div>
+      <a href="index.html" class="btn-back">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        Back to Academy
+      </a>
+    </header>
+
+    <div class="grid">
+      <!-- Left side: Model selection -->
+      <section class="card">
+        <h2>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>
+          Model Configuration
+        </h2>
+        
+        <!-- NVIDIA Provider Section -->
+        <div class="provider-config-group" style="border-bottom: 1px solid rgba(255, 255, 255, 0.05); padding-bottom: 20px; margin-bottom: 20px;">
+          <h3 style="font-size: 1rem; color: var(--accent); margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+            <span>⚡</span> NVIDIA Provider Models
+          </h3>
+          <div class="input-section" style="margin-bottom: 12px;">
+            <label for="nvidiaModelSelect">Preferred Model</label>
+            <select id="nvidiaModelSelect">
+              <option value="z-ai/glm-5.1">z-ai/glm-5.1 (Default)</option>
+            </select>
+          </div>
+          <button id="refreshNvidiaBtn" class="btn-action btn-secondary" style="width: 100%;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            Refresh NVIDIA Models
+          </button>
+          <div id="nvidiaStatus" class="status-msg" style="margin-top: 8px;"></div>
+        </div>
+
+        <!-- Gemini Pro Provider Section -->
+        <div class="provider-config-group">
+          <h3 style="font-size: 1rem; color: #C2185B; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+            <span>🧠</span> Gemini Pro Provider Models
+          </h3>
+          <div class="input-section" style="margin-bottom: 12px;">
+            <label for="geminiModelSelect">Preferred Model</label>
+            <select id="geminiModelSelect">
+              <option value="z-ai/glm-5.1">z-ai/glm-5.1 (Default)</option>
+            </select>
+          </div>
+          <button id="refreshGeminiBtn" class="btn-action btn-secondary" style="width: 100%;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            Refresh Gemini Pro Models
+          </button>
+          <div id="geminiStatus" class="status-msg" style="margin-top: 8px;"></div>
+        </div>
+
+        <div class="model-info-box" style="margin-top: 20px;">
+          <p>This settings dashboard is pre-configured with the academy's official NVIDIA developer keys. Changes made here apply instantly to the AI chatbot across all active tabs.</p>
+        </div>
+      </section>
+
+      <!-- Right side: Token Tracker Dashboard -->
+      <section class="card">
+        <h2 style="justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <span style="display:flex;align-items:center;gap:10px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span id="dashTitle">Token Dashboard</span>
+          </span>
+          <span id="syncBadge" class="sync-badge" title="Supabase sync status">⬆ Synced</span>
+        </h2>
+
+        <!-- Scope toggle: My Usage vs All Users -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
+          <div class="view-toggle" style="flex:1;">
+            <button id="scopeMine" class="active" onclick="setScope('mine')">👤 My Usage</button>
+            <button id="scopeAll" onclick="setScope('all')">🌐 All Users</button>
+          </div>
+          <span id="allUsersBadge" style="display:none;font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(194,24,91,0.08);border:1px solid rgba(194,24,91,0.25);color:#C2185B;">👥 <span id="uniqueUsersCount">0</span> users</span>
+        </div>
+
+        <!-- View toggle -->
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <div class="view-toggle">
+            <button id="viewMonthly" class="active" onclick="setView('monthly')">📅 Monthly</button>
+            <button id="viewYearly" onclick="setView('yearly')">📆 Yearly</button>
+          </div>
+          <div id="periodLabel" style="font-size:.82rem;color:var(--muted);font-weight:600;"></div>
+        </div>
+
+        <div class="token-grid">
+          <div class="token-card">
+            <div id="promptVal" class="token-val">0</div>
+            <div class="token-lbl">Input (Prompt)</div>
+          </div>
+          <div class="token-card">
+            <div id="compVal" class="token-val">0</div>
+            <div class="token-lbl">Output (Reply)</div>
+          </div>
+          <div class="token-card total">
+            <div id="totalVal" class="token-val">0</div>
+            <div class="token-lbl">Total Tokens</div>
+          </div>
+        </div>
+
+        <!-- Requests sub-stat -->
+        <div class="requests-stat">
+          Total AI Requests: <strong id="reqVal">0</strong>
+          &nbsp;|&nbsp; Avg Tokens/Request: <strong id="avgVal">0</strong>
+        </div>
+
+        <!-- Meter bar -->
+        <div class="meter-container">
+          <label>Token Distribution Ratio</label>
+          <div class="meter-bar">
+            <div id="promptBar" class="meter-fill-prompt" style="width:50%"></div>
+            <div id="compBar" class="meter-fill-comp" style="width:50%"></div>
+          </div>
+          <div class="meter-legend">
+            <div class="legend-item"><span class="legend-dot prompt"></span><span id="promptPct">Input: 50%</span></div>
+            <div class="legend-item"><span class="legend-dot comp"></span><span id="compPct">Output: 50%</span></div>
+          </div>
+        </div>
+
+        <!-- Yearly breakdown (shown only in yearly view) -->
+        <div id="yearlyBreakdown" style="display:none;">
+          <label style="display:block;margin-bottom:8px;">Monthly Breakdown</label>
+          <div id="yearlyGrid" class="yearly-summary"></div>
+        </div>
+
+        <div class="usage-footer">
+          <div class="month-selector-group">
+            <div class="view-toggle" id="periodToggle">
+              <!-- populated by JS -->
+            </div>
+            <select id="monthSelect" class="month-select"></select>
+            <select id="yearSelect" class="month-select" style="display:none;"></select>
+          </div>
+          <button id="resetStatsBtn" class="btn-reset">🔒 Reset Statistics</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Password modal for Reset -->
+  <div class="pwd-overlay" id="pwdOverlay">
+    <div class="pwd-modal">
+      <h3>🔒 Admin Authentication</h3>
+      <p>Enter the reset password to clear token usage statistics. This action cannot be undone.</p>
+      <input type="password" class="pwd-input" id="pwdInput" placeholder="Account Password" maxlength="128" autocomplete="current-password">
+      <div class="pwd-error" id="pwdError"></div>
+      <div class="pwd-actions">
+        <button class="pwd-cancel" id="pwdCancel">Cancel</button>
+        <button class="pwd-confirm" id="pwdConfirm">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="assets/js/supabase-auth.js?v=2"></script>
+  <script src="assets/js/ai-resilience.js?v=10"></script>
+  <script>
+  /* ═══════════════════════════════════════════════════════════════
+     TOKEN DASHBOARD v2 — Monthly + Yearly | Supabase | Pwd Reset
+  ═══════════════════════════════════════════════════════════════ */
+
+  let CURRENT_VIEW = 'monthly'; // 'monthly' | 'yearly'
+  let CURRENT_SCOPE = 'mine';   // 'mine' | 'all'
+
+  /* ── Scope toggle ── */
+  function setScope(scope) {
+    CURRENT_SCOPE = scope;
+    document.getElementById('scopeMine').classList.toggle('active', scope === 'mine');
+    document.getElementById('scopeAll').classList.toggle('active', scope === 'all');
+    const badge = document.getElementById('allUsersBadge');
+    if (badge) badge.style.display = scope === 'all' ? '' : 'none';
+    if (typeof window.updateTokenStatsUI === 'function') window.updateTokenStatsUI();
+  }
+
+  /* ── Load ALL users' data via SECURITY DEFINER RPC (bypasses RLS) ── */
+  async function loadAllUsersFromSupabase() {
+    try {
+      const sb = window.DrAuth?.getClient?.();
+      if (!sb) return {};
+      // Call the RPC function that runs as SECURITY DEFINER (bypasses RLS)
+      // Returns aggregated totals per year_month — no individual user data exposed
+      const { data, error } = await sb.rpc('get_all_users_token_usage');
+      if (error) { console.warn('[Token] RPC error:', error.message); return {}; }
+      if (!data || !data.length) return {};
+      // Build a year_month keyed map + total unique users
+      const agg = {};
+      let totalUsers = 0;
+      data.forEach(row => {
+        agg[row.year_month] = {
+          prompt_tokens:     Number(row.prompt_tokens)     || 0,
+          completion_tokens: Number(row.completion_tokens) || 0,
+          total_tokens:      Number(row.total_tokens)      || 0,
+          requests:          Number(row.requests)          || 0,
+        };
+        // unique_users from the RPC is per-month; use the max across months
+        if (Number(row.unique_users) > totalUsers) totalUsers = Number(row.unique_users);
+      });
+      // Update unique users badge
+      const el = document.getElementById('uniqueUsersCount');
+      if (el) el.textContent = totalUsers.toLocaleString();
+      return agg;
+    } catch(e) { console.warn('[Token] All-users load failed:', e); return {}; }
+  }
+
+  /* ── Supabase helpers ── */
+  async function syncTokenToSupabase(yearMonth, data) {
+    try {
+      const sb = window.DrAuth?.getClient?.();
+      if (!sb) return;
+      const user = (await sb.auth.getUser()).data?.user;
+      if (!user) return;
+      setBadge('syncing', '⟳ Syncing...');
+      const { error } = await sb.from('token_usage').upsert({
+        user_id:           user.id,
+        year_month:        yearMonth,
+        prompt_tokens:     data.prompt_tokens,
+        completion_tokens: data.completion_tokens,
+        total_tokens:      data.total_tokens,
+        requests:          data.requests,
+        updated_at:        new Date().toISOString()
+      }, { onConflict: 'user_id,year_month' });
+      setBadge(error ? 'error' : 'ok', error ? '⚠ Sync Failed' : '⬆ Synced');
+    } catch (e) { setBadge('error', '⚠ Offline'); }
+  }
+
+  async function loadAllFromSupabase() {
+    try {
+      const sb = window.DrAuth?.getClient?.();
+      if (!sb) return;
+      const user = (await sb.auth.getUser()).data?.user;
+      if (!user) return;
+      const { data, error } = await sb.from('token_usage').select('*').eq('user_id', user.id);
+      if (error || !data) return;
+      // Merge remote data into localStorage (remote wins)
+      let local = {};
+      try { local = JSON.parse(localStorage.getItem('aimss-token-usage') || '{}'); } catch(_) {}
+      data.forEach(row => {
+        local[row.year_month] = {
+          prompt_tokens:     row.prompt_tokens,
+          completion_tokens: row.completion_tokens,
+          total_tokens:      row.total_tokens,
+          requests:          row.requests
+        };
+      });
+      localStorage.setItem('aimss-token-usage', JSON.stringify(local));
+    } catch(e) { console.warn('[Token] Supabase load failed:', e); }
+  }
+
+  async function deleteFromSupabase(yearMonth) {
+    try {
+      const sb = window.DrAuth?.getClient?.();
+      if (!sb) return;
+      const user = (await sb.auth.getUser()).data?.user;
+      if (!user) return;
+      if (yearMonth === 'all') {
+        await sb.from('token_usage').delete().eq('user_id', user.id);
+      } else {
+        await sb.from('token_usage').delete().eq('user_id', user.id).eq('year_month', yearMonth);
+      }
+    } catch(e) {}
+  }
+
+  function setBadge(state, text) {
+    const b = document.getElementById('syncBadge');
+    if (!b) return;
+    b.className = 'sync-badge' + (state === 'syncing' ? ' syncing' : state === 'error' ? ' error' : '');
+    b.textContent = text;
+  }
+
+  /* ── View toggle ── */
+  function setView(view) {
+    CURRENT_VIEW = view;
+    document.getElementById('viewMonthly').classList.toggle('active', view === 'monthly');
+    document.getElementById('viewYearly').classList.toggle('active', view === 'yearly');
+    document.getElementById('monthSelect').style.display = view === 'monthly' ? '' : 'none';
+    document.getElementById('yearSelect').style.display  = view === 'yearly'  ? '' : 'none';
+    document.getElementById('yearlyBreakdown').style.display = view === 'yearly' ? '' : 'none';
+    document.getElementById('dashTitle').textContent = view === 'monthly' ? 'Monthly Token Dashboard' : 'Yearly Token Dashboard';
+    updateTokenStatsUI();
+  }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const nvidiaModelSelect = document.getElementById('nvidiaModelSelect');
+      const refreshNvidiaBtn = document.getElementById('refreshNvidiaBtn');
+      const nvidiaStatus = document.getElementById('nvidiaStatus');
+
+      const geminiModelSelect = document.getElementById('geminiModelSelect');
+      const refreshGeminiBtn = document.getElementById('refreshGeminiBtn');
+      const geminiStatus = document.getElementById('geminiStatus');
+
+      const promptVal = document.getElementById('promptVal');
+      const compVal = document.getElementById('compVal');
+      const totalVal = document.getElementById('totalVal');
+
+      const promptBar = document.getElementById('promptBar');
+      const compBar = document.getElementById('compBar');
+      const promptPct = document.getElementById('promptPct');
+      const compPct = document.getElementById('compPct');
+
+      const monthSelect = document.getElementById('monthSelect');
+      const resetStatsBtn = document.getElementById('resetStatsBtn');
+
+      // Sync from Supabase first, then populate
+      await loadAllFromSupabase();
+
+      // Populate months list
+      const initMonthList = () => {
+        monthSelect.innerHTML = '';
+        const now = new Date();
+        const currentYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+        let months = [currentYM];
+        try {
+          const stats = JSON.parse(localStorage.getItem('aimss-token-usage') || '{}');
+          Object.keys(stats).forEach(k => { if (!months.includes(k)) months.push(k); });
+        } catch (_) {}
+        months.sort((a, b) => b.localeCompare(a));
+        months.forEach(ym => {
+          const opt = document.createElement('option');
+          opt.value = ym;
+          const [year, month] = ym.split('-');
+          opt.textContent = new Date(year, parseInt(month)-1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+          monthSelect.appendChild(opt);
+        });
+
+        // Populate year select
+        const years = [...new Set(months.map(m => m.split('-')[0]))];
+        yearSelect.innerHTML = '';
+        years.sort((a,b) => b-a).forEach(y => {
+          const opt = document.createElement('option');
+          opt.value = y; opt.textContent = y;
+          yearSelect.appendChild(opt);
+        });
+      };
+
+      // Refresh Token Stats display (supports 'mine' and 'all' scopes)
+      const updateTokenStatsUI = async () => {
+        let stats = { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0, requests: 0 };
+        let periodText = '';
+
+        // Choose data source based on scope
+        let sourceData = {};
+        if (CURRENT_SCOPE === 'all') {
+          sourceData = await loadAllUsersFromSupabase();
+        } else {
+          try { sourceData = JSON.parse(localStorage.getItem('aimss-token-usage') || '{}'); } catch(_) {}
+        }
+
+        if (CURRENT_VIEW === 'monthly') {
+          const ym = monthSelect.value;
+          if (!ym) return;
+          if (CURRENT_SCOPE === 'all') {
+            stats = sourceData[ym] || stats;
+          } else {
+            stats = typeof getTokenUsageForMonth === 'function'
+              ? getTokenUsageForMonth(ym)
+              : (sourceData[ym] || stats);
+          }
+          const [yr, mo] = ym.split('-');
+          periodText = new Date(yr, parseInt(mo)-1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+          periodText += CURRENT_SCOPE === 'all' ? ' · All Users' : ' · My Usage';
+          document.getElementById('yearlyBreakdown').style.display = 'none';
+        } else {
+          // Yearly aggregation
+          const year = yearSelect.value;
+          if (!year) return;
+          periodText = `Full Year ${year}` + (CURRENT_SCOPE === 'all' ? ' · All Users' : ' · My Usage');
+          const months = Object.keys(sourceData).filter(k => k.startsWith(year + '-'));
+          months.forEach(m => {
+            stats.prompt_tokens     += sourceData[m].prompt_tokens     || 0;
+            stats.completion_tokens += sourceData[m].completion_tokens || 0;
+            stats.total_tokens      += sourceData[m].total_tokens      || 0;
+            stats.requests          += sourceData[m].requests          || 0;
+          });
+          // Monthly breakdown cards
+          const grid = document.getElementById('yearlyGrid');
+          grid.innerHTML = '';
+          months.sort().forEach(m => {
+            const d = sourceData[m];
+            const [,mo] = m.split('-');
+            const name = new Date(year, parseInt(mo)-1).toLocaleString('en-US', {month: 'short'});
+            grid.innerHTML += `<div class="yr-card"><div class="yr-val">${(d.total_tokens||0).toLocaleString()}</div><div class="yr-lbl">${name}</div></div>`;
+          });
+          if (!months.length) grid.innerHTML = '<div style="color:var(--muted);font-size:.82rem;text-align:center;padding:12px;">No data for this year</div>';
+          document.getElementById('yearlyBreakdown').style.display = '';
+        }
+
+        document.getElementById('periodLabel').textContent = periodText;
+        promptVal.textContent = stats.prompt_tokens.toLocaleString();
+        compVal.textContent   = stats.completion_tokens.toLocaleString();
+        totalVal.textContent  = stats.total_tokens.toLocaleString();
+        document.getElementById('reqVal').textContent  = (stats.requests || 0).toLocaleString();
+        document.getElementById('avgVal').textContent  = stats.requests
+          ? Math.round(stats.total_tokens / stats.requests).toLocaleString() : '0';
+
+        const total = stats.total_tokens;
+        if (total > 0) {
+          const pPct = Math.round((stats.prompt_tokens / total) * 100);
+          promptBar.style.width = `${pPct}%`;
+          compBar.style.width   = `${100-pPct}%`;
+          promptPct.textContent = `Input: ${pPct}%`;
+          compPct.textContent   = `Output: ${100-pPct}%`;
+        } else {
+          promptBar.style.width = `50%`; compBar.style.width = `50%`;
+          promptPct.textContent = 'Input: 50%'; compPct.textContent = 'Output: 50%';
+        }
+      };
+      // Expose globally so setScope (outer scope) can call it
+      window.updateTokenStatsUI = updateTokenStatsUI;
+
+      const populateDropdown = (selectEl, models, activeModel) => {
+        const defaultModel = 'z-ai/glm-5.1';
+        selectEl.innerHTML = `<option value="${defaultModel}">${defaultModel} (Default)</option>`;
+        if (models && models.length > 0) {
+          const filtered = models.filter(m => {
+            const id = m.id.toLowerCase();
+            if (id === defaultModel.toLowerCase()) {
+              return false; // Skip duplicate default model
+            }
+            if (id.includes('embed') || id.includes('rerank') || id.includes('clip') || id.includes('similarity') || id.includes('moderation') || id.includes('guard')) {
+              return false;
+            }
+            return true;
+          });
+
+          filtered.sort((a, b) => a.id.localeCompare(b.id));
+
+          filtered.forEach(m => {
+            const opt = document.createElement('option');
+            opt.value = m.id;
+            opt.textContent = m.id;
+            selectEl.appendChild(opt);
+          });
+        }
+        // Robust value assignment
+        selectEl.value = activeModel || defaultModel;
+      };
+
+      const fetchNvidiaBrandModels = async (showStatus = true) => {
+        if (showStatus) {
+          nvidiaStatus.textContent = '⏳ Fetching NVIDIA models...';
+          nvidiaStatus.className = 'status-msg loading';
+        }
+        refreshNvidiaBtn.disabled = true;
+
+        try {
+          const models = await fetchNvidiaModels();
+          if (models && models.length > 0) {
+            const currentModel = localStorage.getItem('aimss-selected-nvidia-model') || '';
+            populateDropdown(nvidiaModelSelect, models, currentModel);
+            localStorage.setItem('aimss-cached-nvidia-models', JSON.stringify(models));
+            
+            if (showStatus) {
+              nvidiaStatus.textContent = `✅ Loaded ${models.length} models!`;
+              nvidiaStatus.className = 'status-msg success';
+            }
+          } else {
+            if (showStatus) {
+              nvidiaStatus.textContent = '❌ Failed to fetch models.';
+              nvidiaStatus.className = 'status-msg error';
+            }
+          }
+        } catch (err) {
+          if (showStatus) {
+            nvidiaStatus.textContent = '❌ Error fetching models.';
+            nvidiaStatus.className = 'status-msg error';
+          }
+        } finally {
+          refreshNvidiaBtn.disabled = false;
+        }
+      };
+
+      const fetchGeminiBrandModels = async (showStatus = true) => {
+        if (showStatus) {
+          geminiStatus.textContent = '⏳ Fetching Gemini Pro models...';
+          geminiStatus.className = 'status-msg loading';
+        }
+        refreshGeminiBtn.disabled = true;
+
+        try {
+          const models = await fetchNvidiaModels();
+          if (models && models.length > 0) {
+            const currentModel = localStorage.getItem('aimss-selected-geminipro-model') || '';
+            populateDropdown(geminiModelSelect, models, currentModel);
+            localStorage.setItem('aimss-cached-geminipro-models', JSON.stringify(models));
+            
+            if (showStatus) {
+              geminiStatus.textContent = `✅ Loaded ${models.length} models!`;
+              geminiStatus.className = 'status-msg success';
+            }
+          } else {
+            if (showStatus) {
+              geminiStatus.textContent = '❌ Failed to fetch models.';
+              geminiStatus.className = 'status-msg error';
+            }
+          }
+        } catch (err) {
+          if (showStatus) {
+            geminiStatus.textContent = '❌ Error fetching models.';
+            geminiStatus.className = 'status-msg error';
+          }
+        } finally {
+          refreshGeminiBtn.disabled = false;
+        }
+      };
+
+      // Event listeners
+      nvidiaModelSelect.addEventListener('change', () => {
+        const val = nvidiaModelSelect.value;
+        if (val) {
+          localStorage.setItem('aimss-selected-nvidia-model', val);
+        } else {
+          localStorage.setItem('aimss-selected-nvidia-model', 'z-ai/glm-5.1');
+        }
+        
+        nvidiaStatus.textContent = '✅ NVIDIA model updated!';
+        nvidiaStatus.className = 'status-msg success';
+        setTimeout(() => {
+          if (nvidiaStatus.className === 'status-msg success' && nvidiaStatus.textContent === '✅ NVIDIA model updated!') {
+            nvidiaStatus.textContent = '';
+          }
+        }, 3000);
+      });
+
+      geminiModelSelect.addEventListener('change', () => {
+        const val = geminiModelSelect.value;
+        if (val) {
+          localStorage.setItem('aimss-selected-geminipro-model', val);
+        } else {
+          localStorage.setItem('aimss-selected-geminipro-model', 'z-ai/glm-5.1');
+        }
+        
+        geminiStatus.textContent = '✅ Gemini Pro model updated!';
+        geminiStatus.className = 'status-msg success';
+        setTimeout(() => {
+          if (geminiStatus.className === 'status-msg success' && geminiStatus.textContent === '✅ Gemini Pro model updated!') {
+            geminiStatus.textContent = '';
+          }
+        }, 3000);
+      });
+
+      refreshNvidiaBtn.addEventListener('click', () => fetchNvidiaBrandModels(true));
+      refreshGeminiBtn.addEventListener('click', () => fetchGeminiBrandModels(true));
+
+      monthSelect.addEventListener('change', updateTokenStatsUI);
+      yearSelect.addEventListener('change', updateTokenStatsUI);
+
+      // ── Password-protected Reset ──
+      const pwdOverlay = document.getElementById('pwdOverlay');
+      const pwdInput   = document.getElementById('pwdInput');
+      const pwdError   = document.getElementById('pwdError');
+
+      resetStatsBtn.addEventListener('click', () => {
+        pwdInput.value = ''; pwdError.textContent = '';
+        pwdOverlay.classList.add('open');
+        setTimeout(() => pwdInput.focus(), 100);
+      });
+
+      document.getElementById('pwdCancel').addEventListener('click', () => {
+        pwdOverlay.classList.remove('open');
+      });
+
+      const doReset = async () => {
+        const enteredPwd = pwdInput.value;
+        if (!enteredPwd) {
+          pwdError.textContent = '❌ Enter your account password to confirm reset.';
+          return;
+        }
+        const sb = window.DrAuth?.getClient?.();
+        const user = sb ? (await sb.auth.getUser()).data?.user : null;
+        if (!sb || !user?.email) {
+          pwdError.textContent = '❌ Sign in with your teacher/admin account to reset remote stats.';
+          return;
+        }
+        const { error: authErr } = await sb.auth.signInWithPassword({ email: user.email, password: enteredPwd });
+        if (authErr) {
+          pwdError.textContent = '❌ Password verification failed. Access denied.';
+          pwdInput.classList.add('shake');
+          setTimeout(() => pwdInput.classList.remove('shake'), 400);
+          pwdInput.value = '';
+          return;
+        }
+        // ✅ Authenticated password confirmed
+        pwdOverlay.classList.remove('open');
+        try {
+          const allStats = JSON.parse(localStorage.getItem('aimss-token-usage') || '{}');
+          if (CURRENT_VIEW === 'monthly') {
+            const ym = monthSelect.value;
+            delete allStats[ym];
+            await deleteFromSupabase(ym);
+          } else {
+            const year = yearSelect.value;
+            Object.keys(allStats).filter(k => k.startsWith(year + '-')).forEach(k => delete allStats[k]);
+            await sb.from('token_usage').delete().eq('user_id', user.id).like('year_month', year + '-%');
+          }
+          localStorage.setItem('aimss-token-usage', JSON.stringify(allStats));
+          initMonthList();
+          updateTokenStatsUI();
+          setBadge('ok', '✅ Reset Done');
+          setTimeout(() => setBadge('ok', '⬆ Synced'), 2500);
+        } catch(e) { console.error('Reset error:', e); }
+      };
+
+      document.getElementById('pwdConfirm').addEventListener('click', doReset);
+      pwdInput.addEventListener('keydown', e => { if (e.key === 'Enter') doReset(); });
+      pwdOverlay.addEventListener('click', e => { if (e.target === pwdOverlay) pwdOverlay.classList.remove('open'); });
+
+      // Listen to cross-tab updates
+      window.addEventListener('storage', e => {
+        if (e.key === 'aimss-token-usage') { initMonthList(); updateTokenStatsUI(); }
+      });
+      window.addEventListener('aimss-token-usage-updated', async (e) => {
+        const { yearMonth, data } = e.detail || {};
+        if (yearMonth && data) await syncTokenToSupabase(yearMonth, data);
+        initMonthList(); updateTokenStatsUI();
+      });
+
+      // Initialize
+      initMonthList();
+      setView('monthly');
+
+      // Load cached models
+      const cachedNvidiaRaw = localStorage.getItem('aimss-cached-nvidia-models');
+      const activeNvidiaModel = localStorage.getItem('aimss-selected-nvidia-model') || '';
+      if (cachedNvidiaRaw) {
+        try {
+          populateDropdown(nvidiaModelSelect, JSON.parse(cachedNvidiaRaw), activeNvidiaModel);
+        } catch (_) {}
+      } else {
+        fetchNvidiaBrandModels(false);
+      }
+
+      const cachedGeminiRaw = localStorage.getItem('aimss-cached-geminipro-models');
+      const activeGeminiModel = localStorage.getItem('aimss-selected-geminipro-model') || '';
+      if (cachedGeminiRaw) {
+        try {
+          populateDropdown(geminiModelSelect, JSON.parse(cachedGeminiRaw), activeGeminiModel);
+        } catch (_) {}
+      } else {
+        fetchGeminiBrandModels(false);
+      }
+    });
+  </script>
+</body>
+</html>

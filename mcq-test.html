@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MCQ Test | Dr.AIMSS EDUCATIONAL ACADEMY</title>
+  <meta name="description" content="Take class-wise MCQ tests published by your teacher at Dr.AIMSS Educational Academy." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <style>
+    /* ── Class Selector Row ── */
+    .mcq-class-row {
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+      padding: 16px 20px; background: rgba(0,229,204,0.04);
+      border: 1px solid var(--line); border-radius: 12px; margin-bottom: 18px;
+    }
+    .mcq-class-row label { font-weight: 800; font-size: .92rem; color: var(--muted); white-space: nowrap; }
+    .mcq-class-select {
+      flex: 1; min-width: 180px; max-width: 260px;
+      background: var(--surface-2); border: 1.5px solid var(--line-hard);
+      border-radius: 10px; padding: 9px 14px; color: var(--ink);
+      font: inherit; font-size: .92rem; font-weight: 700; outline: none;
+      cursor: pointer; transition: border-color .2s;
+    }
+    .mcq-class-select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,229,204,0.12); }
+
+    /* ── Bank Cards ── */
+    .mcq-bank-card {
+      background: var(--surface); border: 1.5px solid var(--line);
+      border-radius: 14px; padding: 18px 20px; cursor: pointer;
+      transition: all .2s; display: flex; align-items: center;
+      justify-content: space-between; gap: 14px; margin-bottom: 12px;
+    }
+    .mcq-bank-card:hover { border-color: var(--accent); box-shadow: 0 0 28px rgba(0,229,204,0.12); transform: translateY(-2px); }
+    .mcq-bank-title { font-weight: 800; font-size: .96rem; color: var(--ink); margin-bottom: 4px; }
+    .mcq-bank-meta { font-size: .78rem; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; }
+    .mcq-bank-meta span { display: flex; align-items: center; gap: 4px; }
+
+    /* ── Quiz area ── */
+    #mcqTestArea .mcq-q-header { margin-bottom: 18px; }
+    #mcqBankTitle { font-size: .82rem; font-weight: 700; color: var(--accent); margin-bottom: 6px; display: block; }
+
+    /* ── MCQ options ── */
+    .mcq-option {
+      display: block; width: 100%; text-align: left;
+      padding: 13px 18px; margin-bottom: 10px;
+      background: var(--surface-2); border: 1.5px solid var(--line);
+      border-radius: 11px; color: var(--ink); font: inherit;
+      font-size: .92rem; font-weight: 600; cursor: pointer;
+      transition: all .18s; position: relative; overflow: hidden;
+    }
+    .mcq-option::before {
+      content: ''; position: absolute; inset: 0;
+      background: var(--accent-gradient); opacity: 0; transition: opacity .18s;
+    }
+    .mcq-option:hover { border-color: var(--accent); transform: translateX(4px); }
+    .mcq-option:hover::before { opacity: 0.06; }
+    .mcq-option.correct { border-color: #4ade80; background: rgba(74,222,128,0.12); color: #4ade80; font-weight: 800; }
+    .mcq-option.wrong   { border-color: #f87171; background: rgba(248,113,113,0.1);  color: #f87171; }
+
+    /* ── Progress bar ── */
+    .mcq-progress-wrap { margin-bottom: 16px; }
+    .mcq-progress-track { width: 100%; height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+    .mcq-progress-fill { height: 100%; background: var(--accent-gradient); border-radius: 999px; transition: width .4s ease; box-shadow: 0 0 10px rgba(0,229,204,0.4); }
+    .mcq-progress-label { display: flex; justify-content: space-between; font-size: .76rem; color: var(--muted); margin-bottom: 6px; font-weight: 700; }
+
+    /* ── Score result ── */
+    .mcq-score-ring {
+      width: 120px; height: 120px; border-radius: 50%; margin: 0 auto 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Outfit', sans-serif; font-size: 1.9rem; font-weight: 800;
+      position: relative;
+    }
+    .mcq-score-ring::before {
+      content: ''; position: absolute; inset: 0; border-radius: 50%;
+      background: conic-gradient(var(--accent) 0%, transparent 0%);
+      transition: background 1s ease;
+    }
+    .mcq-score-ring-inner {
+      position: relative; z-index: 1; width: 90px; height: 90px;
+      background: var(--surface); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; box-shadow: inset 0 2px 8px rgba(0,0,0,0.4);
+    }
+    .mcq-score-ring-inner .pct { font-size: 1.4rem; color: var(--accent); line-height: 1; }
+    .mcq-score-ring-inner .lbl { font-size: .6rem; color: var(--muted); }
+
+    /* ── Review table ── */
+    .mcq-review-table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: .84rem; }
+    .mcq-review-table th { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .mcq-review-table td { padding: 10px 10px; border-bottom: 1px solid rgba(0,229,204,0.05); vertical-align: top; }
+    .mcq-review-table tr:hover td { background: rgba(0,229,204,0.02); }
+    .ans-correct { color: #4ade80; font-weight: 700; }
+    .ans-wrong   { color: #f87171; }
+
+    /* ── Responsive ── */
+    @media (max-width: 640px) {
+      .mcq-class-row { flex-direction: column; align-items: stretch; }
+      .mcq-class-select { max-width: 100%; }
+      .mcq-bank-card { flex-direction: column; align-items: flex-start; }
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       3D ANSWER ANIMATIONS
+    ═══════════════════════════════════════════════════════════════ */
+
+    /* ── Correct answer overlay ── */
+    #mcqCorrectOverlay {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+      pointer-events: none;
+      perspective: 1200px;
+    }
+    .mcq-correct-card {
+      background: linear-gradient(135deg, #052e1a 0%, #0a4a2a 50%, #062013 100%);
+      border: 2px solid #4ade80;
+      border-radius: 24px;
+      padding: 32px 48px;
+      text-align: center;
+      box-shadow: 0 0 60px rgba(74,222,128,0.5), 0 0 120px rgba(74,222,128,0.2), inset 0 1px 0 rgba(74,222,128,0.3);
+      transform: scale(0) rotateX(-90deg);
+      opacity: 0;
+      transition: none;
+      will-change: transform, opacity;
+    }
+    .mcq-correct-card.pop-in {
+      animation: correctCardPop 0.55s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    }
+    .mcq-correct-card.pop-out {
+      animation: correctCardOut 0.35s ease-in forwards;
+    }
+    @keyframes correctCardPop {
+      0%   { transform: scale(0.3) rotateX(-90deg); opacity: 0; }
+      60%  { transform: scale(1.08) rotateX(6deg);  opacity: 1; }
+      80%  { transform: scale(0.96) rotateX(-3deg); opacity: 1; }
+      100% { transform: scale(1)    rotateX(0deg);  opacity: 1; }
+    }
+    @keyframes correctCardOut {
+      0%   { transform: scale(1) translateY(0); opacity: 1; }
+      100% { transform: scale(1.1) translateY(-30px); opacity: 0; }
+    }
+    .mcq-correct-icon {
+      font-size: 3.2rem;
+      line-height: 1;
+      animation: iconBounce 0.6s 0.3s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+    @keyframes iconBounce {
+      0%   { transform: scale(0) rotate(-30deg); }
+      70%  { transform: scale(1.2) rotate(10deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .mcq-correct-text {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.9rem; font-weight: 900;
+      color: #4ade80;
+      text-shadow: 0 0 20px rgba(74,222,128,0.8);
+      letter-spacing: 0.05em;
+      margin: 8px 0 4px;
+    }
+    .mcq-correct-sub {
+      font-size: 0.9rem; font-weight: 700;
+      color: rgba(255,255,255,0.7);
+    }
+    .mcq-pts-badge {
+      display: inline-block;
+      margin-top: 12px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #000; font-weight: 900; font-size: 1.1rem;
+      padding: 6px 20px; border-radius: 999px;
+      animation: ptsBadgePop 0.5s 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+      box-shadow: 0 4px 20px rgba(245,158,11,0.5);
+    }
+    @keyframes ptsBadgePop {
+      0%   { transform: scale(0) translateY(10px); opacity: 0; }
+      100% { transform: scale(1) translateY(0);    opacity: 1; }
+    }
+
+    /* ── Floating +pts text ── */
+    .mcq-float-pts {
+      position: fixed;
+      font-family: 'Outfit', sans-serif;
+      font-size: 2rem; font-weight: 900;
+      color: #f59e0b;
+      text-shadow: 0 0 20px rgba(245,158,11,0.9);
+      pointer-events: none;
+      z-index: 99999;
+      animation: floatPtsUp 1.4s ease-out forwards;
+    }
+    @keyframes floatPtsUp {
+      0%   { transform: translateY(0) scale(0.5); opacity: 1; }
+      60%  { transform: translateY(-80px) scale(1.1); opacity: 1; }
+      100% { transform: translateY(-140px) scale(0.8); opacity: 0; }
+    }
+
+    /* ── Wrong answer animation ── */
+    #mcqWrongOverlay {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+      pointer-events: none;
+      background: rgba(248,113,113,0.08);
+      opacity: 0;
+    }
+    #mcqWrongOverlay.flash-in {
+      animation: wrongFlash 0.7s ease-out forwards;
+    }
+    @keyframes wrongFlash {
+      0%   { opacity: 0; }
+      20%  { opacity: 1; }
+      60%  { opacity: 0.6; }
+      100% { opacity: 0; }
+    }
+    .mcq-wrong-card {
+      background: linear-gradient(135deg, #1a0505 0%, #2a0a0a 100%);
+      border: 2px solid #f87171;
+      border-radius: 20px;
+      padding: 28px 44px;
+      text-align: center;
+      box-shadow: 0 0 50px rgba(248,113,113,0.4), inset 0 1px 0 rgba(248,113,113,0.2);
+      animation: wrongCardAnim 0.65s cubic-bezier(0.36,0.07,0.19,0.97) forwards;
+    }
+    @keyframes wrongCardAnim {
+      0%   { transform: scale(0.5) rotate(-5deg); opacity: 0; }
+      20%  { transform: scale(1.05) rotate(3deg); opacity: 1; }
+      35%  { transform: scale(0.98) rotate(-6deg) translateX(-8px); }
+      50%  { transform: scale(1) rotate(5deg) translateX(8px); }
+      65%  { transform: scale(1) rotate(-3deg) translateX(-5px); }
+      80%  { transform: scale(1) rotate(2deg) translateX(3px); }
+      92%  { transform: scale(1) rotate(0deg) translateX(0); opacity: 1; }
+      100% { transform: scale(0.9) translateY(10px); opacity: 0; }
+    }
+    .mcq-wrong-icon { font-size: 2.8rem; line-height: 1; }
+    .mcq-wrong-text {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.7rem; font-weight: 900;
+      color: #f87171;
+      text-shadow: 0 0 16px rgba(248,113,113,0.8);
+      margin: 8px 0 4px;
+    }
+    .mcq-wrong-sub { font-size: .85rem; font-weight: 700; color: rgba(255,255,255,0.6); }
+
+    /* ── MCQ box shake for wrong ── */
+    @keyframes mcqBoxShake {
+      0%,100% { transform: translateX(0); }
+      15% { transform: translateX(-10px) rotate(-1.5deg); }
+      30% { transform: translateX(10px) rotate(1.5deg); }
+      45% { transform: translateX(-8px) rotate(-1deg); }
+      60% { transform: translateX(8px) rotate(1deg); }
+      75% { transform: translateX(-4px); }
+      90% { transform: translateX(4px); }
+    }
+    .mcq-shake { animation: mcqBoxShake 0.6s cubic-bezier(0.36,0.07,0.19,0.97) both; }
+
+    /* ── Confetti particles ── */
+    .mcq-confetti-piece {
+      position: fixed;
+      width: 10px; height: 14px;
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 99998;
+      animation: confettiFall linear forwards;
+    }
+    @keyframes confettiFall {
+      0%   { transform: translateY(0) rotate(0deg) scaleX(1); opacity: 1; }
+      80%  { opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg) scaleX(-1); opacity: 0; }
+    }
+  </style>
+  <link rel="stylesheet" href="assets/css/theme-academic.css?v=3" />
+</head>
+<body>
+  <header class="topbar"><div class="container nav"><a class="brand" href="index.html"><img src="assets/images/logo.jpg" alt="Dr.AIMSS Logo" class="brand-logo" /><span>Dr.AIMSS EDUCATIONAL ACADEMY</span></a><nav class="nav-links"><a href="student-dashboard.html">Main Page</a></nav></div></header>
+  <main class="portal-shell">
+    <div class="portal-side-overlay" id="sidebarOverlay"></div>
+    <aside class="portal-side" id="portalSidebar">
+      <div class="sidebar-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div style="width:36px; height:36px; background:#C2185B; border-radius:8px; display:flex; align-items:center; justify-content:center; color:#FFFFFF; font-weight:bold;">DA</div>
+          <span style="font-size: 1.1rem; font-weight: 800; font-family:'Outfit',sans-serif;">Dr.AIMSS</span>
+        </div>
+        <button id="sidebarCloseBtn" class="btn btn-soft" style="padding: 4px 8px; border: none; display: none;">
+          <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div style="margin-bottom: 24px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          <span style="font-size: 0.9rem; font-weight:600;">Personal Workspace</span>
+        </div>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </div>
+
+      <div class="portal-title">MAIN</div>
+      <a class="portal-link" href="student-dashboard.html">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        Student Profile
+      </a>
+
+      <div class="portal-title">CONTENT STUDIO</div>
+      <a class="portal-link" href="study-materials.html">
+        <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+        Study Materials
+      </a>
+      <a class="portal-link" href="ai-pdf-generator.html">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+        ePDF Generator
+      </a>
+
+      <a class="portal-link" href="student-videos.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="2" y1="7" x2="7" y2="7"></line><line x1="2" y1="17" x2="7" y2="17"></line><line x1="17" y1="17" x2="22" y2="17"></line><line x1="17" y1="7" x2="22" y2="7"></line></svg>
+        Video Lectures
+      </a>
+      <!-- ── EXTRA ACTIVITY ── -->
+      <div class="portal-title">EXTRA ACTIVITY</div>
+      <a class="portal-link" href="#" id="sideProgToggle" onclick="event.preventDefault();toggleProgLangs()" style="justify-content:space-between;">
+        <span style="display:flex;align-items:center;gap:8px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          Programming
+        </span>
+        <svg id="progChevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14" style="transition:transform .25s;flex-shrink:0;"><polyline points="6 9 12 15 18 9"/></svg>
+      </a>
+      <div id="progLangLinks" style="overflow:hidden;max-height:0;transition:max-height .3s ease;padding-left:10px;">
+        <a class="portal-link" href="programming.html?lang=Python" style="font-size:.82rem;padding:7px 12px;gap:8px;"><span>🐍</span> Python</a>
+        <a class="portal-link" href="programming.html?lang=C" style="font-size:.82rem;padding:7px 12px;gap:8px;"><span>⚙️</span> C</a>
+        <a class="portal-link" href="programming.html?lang=C%2B%2B" style="font-size:.82rem;padding:7px 12px;gap:8px;"><span>🔧</span> C++</a>
+        <a class="portal-link" href="programming.html?lang=Java" style="font-size:.82rem;padding:7px 12px;gap:8px;"><span>☕</span> Java</a>
+        <a class="portal-link" href="programming.html?lang=JavaScript" style="font-size:.82rem;padding:7px 12px;gap:8px;"><span>🌐</span> JavaScript</a>
+        <a class="portal-link" href="programming.html?lang=HTML" style="font-size:.82rem;padding:7px 12px;gap:8px;"><span>🧱</span> HTML</a>
+        <a class="portal-link" href="programming.html?lang=CSS" style="font-size:.82rem;padding:7px 12px;gap:8px;"><span>🎨</span> CSS</a>
+      </div>
+
+      <div class="portal-title">ASSESSMENT</div>
+      <a class="portal-link active" href="mcq-test.html">
+        <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+        MCQ Test
+      </a>
+      <a class="portal-link" href="mcq-store.html" style="position:relative;">
+        <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 01-8 0"></path></svg>
+        🏪 Store
+        <span id="sideStorePts" style="margin-left:auto;background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;font-size:.68rem;font-weight:900;padding:2px 7px;border-radius:999px;">0 pts</span>
+      </a>
+
+      <div class="sidebar-footer" style="margin-top: auto; padding-top: 24px; border-top: 1px solid var(--line);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span style="font-weight:700; font-size:0.95rem; display:flex; align-items:center; gap:6px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38a169" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            <span id="sidePointsText">0 pts</span>
+          </span>
+          <span id="sideCashbackText" style="font-weight:800; font-size:0.85rem; padding:3px 9px; border-radius:999px; background:linear-gradient(135deg,#f59e0b,#d97706); color:#000;">₹ 0</span>
+        </div>
+        <div style="width:100%; height:6px; background:var(--surface-2); border-radius:4px; overflow:hidden;">
+          <div id="sidePointsBar" style="width:0%; height:100%; background:#38a169; border-radius:4px;"></div>
+        </div>
+        <div style="font-size:0.8rem; color:var(--muted); margin-top:6px;">Free Plan</div>
+      </div>
+    </aside>
+
+    <section class="portal-main">
+      <div class="glass card" style="padding:24px;">
+
+        <!-- Header -->
+        <div style="margin-bottom:20px;">
+          <h2 style="margin:0 0 6px;">📊 MCQ Test</h2>
+          <p style="color:var(--muted);margin:0;font-size:.86rem;">Select your class to see tests published by your teacher.</p>
+        </div>
+
+        <!-- Class selector row -->
+        <div class="mcq-class-row">
+          <label for="mcqClassSelect">🎓 Your Class:</label>
+          <select id="mcqClassSelect" class="mcq-class-select">
+            <option value="">— Choose your class —</option>
+            <option value="6-stateboard">Class 6 (Stateboard)</option>
+            <option value="6-cbse">Class 6 (CBSE)</option>
+            <option value="7-stateboard">Class 7 (Stateboard)</option>
+            <option value="7-cbse">Class 7 (CBSE)</option>
+            <option value="8-stateboard">Class 8 (Stateboard)</option>
+            <option value="8-cbse">Class 8 (CBSE)</option>
+            <option value="9-stateboard">Class 9 (Stateboard)</option>
+            <option value="9-cbse">Class 9 (CBSE)</option>
+            <option value="10-stateboard">Class 10 (Stateboard)</option>
+            <option value="10-cbse">Class 10 (CBSE)</option>
+            <option value="11-stateboard">Class 11 (Stateboard)</option>
+            <option value="11-cbse">Class 11 (CBSE)</option>
+            <option value="12-stateboard">Class 12 (Stateboard)</option>
+            <option value="12-cbse">Class 12 (CBSE)</option>
+            <option value="neet">NEET Preparation</option>
+            <option value="jee">JEE Preparation</option>
+            <option value="ncert">NCERT</option>
+            <option value="nda">NDA</option>
+            <option value="upsc">UPSC</option>
+            <option value="tnpsc">TNPSC</option>
+            <option value="cute">CUTE Preparation</option>
+          </select>
+          <span id="mcqScore" style="font-size:.88rem;font-weight:700;color:var(--accent);margin-left:auto;"></span>
+        </div>
+
+        <!-- Bank list (shown when class is selected) -->
+        <div id="mcqBankList2" style="min-height:80px;"></div>
+
+        <!-- Quiz test area (shown during active test) -->
+        <div id="mcqTestArea" style="display:none;">
+          <div class="mcq-q-header">
+            <span id="mcqBankTitle"></span>
+            <div class="mcq-progress-wrap">
+              <div class="mcq-progress-label">
+                <span id="mcqProgressLabel">Question 1</span>
+                <span id="mcqProgressRight"></span>
+              </div>
+              <div class="mcq-progress-track"><div class="mcq-progress-fill" id="mcqProgressFill" style="width:0%"></div></div>
+            </div>
+          </div>
+          <div id="mcqBox"></div>
+        </div>
+
+        <!-- Next button -->
+        <div style="margin-top:18px;">
+          <button id="mcqNext" class="btn" type="button" style="display:none;padding:11px 28px;">Next Question →</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 3D Correct Answer Overlay -->
+  <div id="mcqCorrectOverlay" style="display:none;">
+    <div class="mcq-correct-card" id="mcqCorrectCard">
+      <div class="mcq-correct-icon">✅</div>
+      <div class="mcq-correct-text">CORRECT!</div>
+      <div class="mcq-correct-sub">Great job, keep it up!</div>
+      <div class="mcq-pts-badge" id="mcqPtsBadge">+5 pts</div>
+    </div>
+  </div>
+
+  <!-- Wrong Answer Overlay -->
+  <div id="mcqWrongOverlay" style="display:none;">
+    <div class="mcq-wrong-card">
+      <div class="mcq-wrong-icon">❌</div>
+      <div class="mcq-wrong-text">WRONG!</div>
+      <div class="mcq-wrong-sub">Study harder &amp; try again!</div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="assets/js/supabase-auth.js?v=2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="assets/js/ai-resilience.js?v=10"></script>
+  <script src="assets/js/platform-store.js?v=1"></script>
+  <script src="assets/js/main.js?v=6"></script>
+  <script>
+    /* ── Daily Slab Test Mode (?course=...&slab=...) ── */
+    (function initSlabDailyTest() {
+      const params = new URLSearchParams(window.location.search);
+      const courseId = params.get('course');
+      const slabId   = params.get('slab');
+      if (!courseId || !slabId || typeof DrPlatform === 'undefined') return;
+
+      const user = DrPlatform.getCurrentUser();
+      const slab = DrPlatform.getSlabsWithStatus(user.id, courseId).find(s => s.id === slabId);
+      if (!slab) return;
+
+      const classRow = document.querySelector('.mcq-class-row');
+      const bankList = document.getElementById('mcqBankList2');
+      const testArea = document.getElementById('mcqTestArea');
+      const box      = document.getElementById('mcqBox');
+      const nextBtn  = document.getElementById('mcqNext');
+      const scoreEl  = document.getElementById('mcqScore');
+      const titleEl  = document.getElementById('mcqBankTitle');
+
+      if (classRow) classRow.style.display = 'none';
+      if (bankList) bankList.style.display = 'none';
+      if (testArea) testArea.style.display = 'block';
+
+      if (!slab.unlocked) {
+        box.innerHTML = `<div style="text-align:center;padding:24px;"><div style="font-size:2.4rem;">🔒</div><h3>This Daily Test is Locked</h3><p style="color:var(--muted);">Complete and pass the previous slab first to unlock <strong>${DrPlatform.escHtml(slab.title)}</strong>.</p><a class="btn" href="student-dashboard.html">← Back to Learning Hub</a></div>`;
+        nextBtn.style.display = 'none';
+        return;
+      }
+
+      if (!slab.passed && slab.maxRetakes > 0 && slab.attempts >= slab.maxRetakes) {
+        box.innerHTML = `<div style="text-align:center;padding:24px;"><div style="font-size:2.4rem;">⛔</div><h3>Maximum Retakes Reached (${slab.attempts}/${slab.maxRetakes})</h3><p style="color:var(--muted);">Ask your teacher or admin to reset retake allowance for <strong>${DrPlatform.escHtml(slab.title)}</strong>.</p><a class="btn" href="student-dashboard.html">← Back to Learning Hub</a></div>`;
+        nextBtn.style.display = 'none';
+        return;
+      }
+
+      const qs = slab.questions || [];
+      let idx = 0, score = 0, locked = false;
+      if (titleEl) titleEl.textContent = `📅 Daily Test: ${slab.slabLabel} — ${slab.title} (Pass: ${slab.passingPct}%)`;
+      scoreEl.textContent = `Score: 0/${qs.length}`;
+      nextBtn.style.display = 'inline-flex';
+      nextBtn.disabled = false;
+
+      // Replace nextBtn node to avoid duplicate listener from main.js
+      const freshNext = nextBtn.cloneNode(true);
+      nextBtn.parentNode.replaceChild(freshNext, nextBtn);
+
+      function renderSlabQ() {
+        locked = false;
+        const cur = qs[idx];
+        box.innerHTML = `<h3 style="margin-bottom:14px">Q${idx + 1}. ${DrPlatform.escHtml(cur.q)}</h3>`;
+        cur.a.forEach((opt, i) => {
+          const b = document.createElement('button');
+          b.className = 'mcq-option';
+          b.type = 'button';
+          b.textContent = `${'ABCD'[i]}) ${opt}`;
+          b.addEventListener('click', () => {
+            if (locked) return;
+            locked = true;
+            box.querySelectorAll('.mcq-option').forEach((btn, bi) => {
+              if (bi === cur.c) btn.classList.add('correct');
+              else if (bi === i && i !== cur.c) btn.classList.add('wrong');
+            });
+            if (i === cur.c) {
+              score++;
+              if (typeof awardPointsTracked === 'function') awardPointsTracked(5, `Daily Test — ${slab.title} Q${idx + 1}`, 'mcq');
+              if (typeof triggerCorrectAnim === 'function') triggerCorrectAnim(5);
+            } else if (typeof triggerWrongAnim === 'function') {
+              triggerWrongAnim();
+            }
+            scoreEl.textContent = `Score: ${score}/${qs.length}`;
+          });
+          box.appendChild(b);
+        });
+      }
+
+      freshNext.addEventListener('click', () => {
+        idx++;
+        if (idx >= qs.length) {
+          const outcome = DrPlatform.recordTestAttempt({
+            userId: user.id,
+            userName: user.fullName,
+            courseId,
+            slabId: slab.id,
+            subject: slab.subject,
+            topic: slab.title,
+            score,
+            total: qs.length
+          });
+          const tier = DrPlatform.classifyPerformance(outcome.attempt.pct);
+          const unlockMsg = outcome.nextSlabUnlocked
+            ? `<div style="margin-top:12px;padding:12px 16px;border-radius:12px;background:rgba(74,222,128,0.12);border:1px solid rgba(74,222,128,0.35);color:#4ade80;font-weight:700;">🔓 Unlocked Next Topic: ${DrPlatform.escHtml(outcome.nextSlabUnlocked.slabLabel)} — ${DrPlatform.escHtml(outcome.nextSlabUnlocked.title)}</div>`
+            : outcome.passed
+              ? `<div style="margin-top:12px;padding:12px 16px;border-radius:12px;background:rgba(74,222,128,0.12);border:1px solid rgba(74,222,128,0.35);color:#4ade80;font-weight:700;">🎓 Congratulations! Final Assessment Passed!</div>`
+              : `<div style="margin-top:12px;padding:12px 16px;border-radius:12px;background:rgba(248,113,113,0.12);border:1px solid rgba(248,113,113,0.35);color:#f87171;font-weight:700;">🔒 Score ${outcome.passingPct}% required to unlock the next slab. (Attempt ${outcome.attempt.attemptNo}/${outcome.maxRetakes || '∞'})</div>`;
+
+          box.innerHTML = `
+            <div style="text-align:center;padding:20px 0;">
+              <div style="font-size:3rem;margin-bottom:8px;">${outcome.passed ? '🏆' : '📚'}</div>
+              <h2>${outcome.passed ? 'Daily Test Passed!' : 'Keep Practicing — Retake Available'}</h2>
+              <div style="font-size:2.1rem;font-weight:900;color:${tier.color};margin:8px 0;">${outcome.attempt.pct}% · ${tier.icon} ${tier.label}</div>
+              <p style="color:var(--muted);">Score: ${score} / ${qs.length} (Minimum required: ${outcome.passingPct}%)</p>
+              ${unlockMsg}
+              <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px;">
+                <a class="btn" href="student-dashboard.html">← Return to Learning Hub</a>
+                ${!outcome.passed ? `<button class="btn btn-soft" type="button" onclick="location.reload()">↻ Retake Daily Test</button>` : ''}
+              </div>
+            </div>`;
+          freshNext.style.display = 'none';
+          return;
+        }
+        renderSlabQ();
+      });
+
+      renderSlabQ();
+    })();
+  </script>
+  <script>
+    DrAuth.guardPage('student').then(() => {
+      // Lock MCQ class selector to student's registered class + board
+      const cls   = DrAuth.getClassName();
+      const board = DrAuth.getBoard();
+      lockMcqToStudentClass(cls, board);
+    });
+
+    function lockMcqToStudentClass(cls, board) {
+      const sel = document.getElementById('mcqClassSelect');
+      if (!sel) return;
+
+      const EXAM_MODES = ['neet','jee','ncert','nda','upsc','tnpsc','cute','programming'];
+      const isExam = EXAM_MODES.includes((board||'').toLowerCase()) ||
+                     EXAM_MODES.includes((cls||'').toLowerCase());
+
+      let targetValue = '';
+      if (isExam) {
+        // For exam-prep students match the exam option
+        const examId = EXAM_MODES.includes((board||'').toLowerCase()) ? board.toLowerCase() : cls.toLowerCase();
+        targetValue = examId;
+      } else if (cls) {
+        // Class students: value format is "6-stateboard" or "6-cbse" or just "6"
+        const boardPart = board ? board.toLowerCase() : '';
+        if (boardPart) {
+          targetValue = `${cls}-${boardPart}`;
+        } else {
+          // Try to match any option that starts with the class
+          for (const opt of sel.options) {
+            if (opt.value.startsWith(cls + '-') || opt.value === cls) {
+              targetValue = opt.value; break;
+            }
+          }
+        }
+      }
+
+      if (!targetValue) return;
+
+      // ── Hide ALL options except the student's own and the placeholder ──
+      for (const opt of sel.options) {
+        if (opt.value === '' || opt.value === targetValue) {
+          opt.style.display = '';
+        } else {
+          opt.style.display = 'none';
+        }
+      }
+
+      // Set the dropdown value
+      sel.value = targetValue;
+
+      // If exact match not found, try partial (fallback)
+      if (!sel.value) {
+        for (const opt of sel.options) {
+          if (opt.value.startsWith(String(cls) + '-') || opt.value === String(cls)) {
+            opt.style.display = '';
+            sel.value = opt.value; break;
+          }
+        }
+      }
+
+      // ── Lock dropdown: student cannot change their class ──
+      sel.disabled = true;
+      sel.style.opacity = '0.75';
+      sel.title = 'Locked to your registered class';
+
+      // Safety: block any programmatic value changes
+      sel.addEventListener('change', function(e) {
+        if (targetValue && this.value !== targetValue) {
+          this.value = targetValue;
+          e.stopImmediatePropagation();
+        }
+      }, true);
+
+      // Add visual lock indicator
+      const row = sel.closest('.mcq-class-row');
+      if (row) {
+        const lockBadge = document.createElement('span');
+        lockBadge.style.cssText = 'font-size:.75rem;font-weight:700;color:rgba(0,229,204,0.85);display:flex;align-items:center;gap:4px;white-space:nowrap;';
+        lockBadge.innerHTML = '🔒 Your Class';
+        row.appendChild(lockBadge);
+      }
+
+      // Trigger bank list load
+      sel.dispatchEvent(new Event('change'));
+    }
+
+    // Sync store points badge in sidebar
+    (function() {
+      const pts = parseInt(localStorage.getItem('student-points') || '0');
+      const cash = parseInt(localStorage.getItem('student-cashback-total') || '0');
+      const el = document.getElementById('sideStorePts');
+      if (el) el.textContent = pts + ' pts';
+      const sp = document.getElementById('sidePointsText');
+      if (sp) sp.textContent = pts + ' pts';
+      const bar = document.getElementById('sidePointsBar');
+      if (bar) bar.style.width = Math.min(100, Math.round(pts / 10)) + '%';
+      const sc = document.getElementById('sideCashbackText');
+      if (sc) sc.textContent = '₹ ' + cash.toLocaleString('en-IN');
+    })();
+
+    /* ── wire progress bar to quiz flow ── */
+    const mcqNextBtn = document.getElementById('mcqNext');
+    if (mcqNextBtn) {
+      const observer = new MutationObserver(() => {
+        const fill = document.getElementById('mcqProgressFill');
+        const lbl  = document.getElementById('mcqProgressLabel');
+        const rhs  = document.getElementById('mcqProgressRight');
+        const scoreEl = document.getElementById('mcqScore');
+        if (!fill) return;
+        const scoreText = scoreEl ? scoreEl.textContent : '';
+        const match = scoreText.match(/Score: (\d+)\/(\d+)/);
+        if (match) {
+          const total = parseInt(match[2]);
+          const h3 = document.querySelector('#mcqBox h3');
+          if (h3) {
+            const qMatch = h3.textContent.match(/^Q(\d+)\./);
+            if (qMatch) {
+              const qi = parseInt(qMatch[1]);
+              const pct = ((qi - 1) / total) * 100;
+              fill.style.width = pct + '%';
+              if (lbl) lbl.textContent = `Question ${qi} of ${total}`;
+              if (rhs) rhs.textContent = `${Math.round(pct)}% complete`;
+            }
+          }
+        }
+      });
+      observer.observe(document.getElementById('mcqBox') || document.body, { childList: true, subtree: true });
+    }
+  </script>
+</body>
+</html>
+

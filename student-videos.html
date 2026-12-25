@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Video Lectures | Dr.AIMSS EDUCATIONAL ACADEMY</title>
+  <meta name="description" content="Watch high-quality video lectures uploaded by your teachers at Dr.AIMSS Academy." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <style>
+    /* ══ VIDEO PLAYER MODAL ══ */
+    .vid-player-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.92); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; z-index: 10000; opacity: 0; pointer-events: none; transition: opacity 0.25s; padding: 16px; }
+    .vid-player-overlay.open { opacity: 1; pointer-events: all; }
+    .vid-player-modal { background: #0a1120; border: 1px solid rgba(255,255,255,0.1); border-radius: 18px; width: 100%; max-width: 900px; box-shadow: 0 40px 100px rgba(0,0,0,0.8); transform: scale(0.93) translateY(20px); transition: transform 0.28s cubic-bezier(0.34,1.56,0.64,1); overflow: hidden; }
+    .vid-player-overlay.open .vid-player-modal { transform: scale(1) translateY(0); }
+    .vid-player-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .vid-player-title { font-size: 1rem; font-weight: 700; color: #1D1715; margin: 0; flex: 1; margin-right: 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .vid-player-close { width: 34px; height: 34px; border-radius: 9px; background: rgba(248,113,113,0.12); border: 1px solid rgba(248,113,113,0.25); color: #f87171; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; transition: all 0.15s; flex-shrink: 0; }
+    .vid-player-close:hover { background: rgba(248,113,113,0.25); }
+    .vid-iframe-wrap { position: relative; width: 100%; padding-bottom: 56.25%; background: #000; }
+    .vid-iframe-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; }
+    .vid-player-footer { padding: 12px 20px; display: flex; align-items: center; gap: 10px; border-top: 1px solid rgba(255,255,255,0.06); flex-wrap: wrap; }
+    .vid-player-meta { font-size: 0.8rem; color: var(--muted); flex: 1; }
+
+    /* ══ VIDEO CARD GRID ══ */
+    .yt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+    .yt-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; cursor: pointer; transition: transform 0.22s, box-shadow 0.22s, border-color 0.22s; }
+    .yt-card:hover { transform: translateY(-5px); box-shadow: 0 16px 40px rgba(0,0,0,0.4); border-color: var(--accent); }
+    .yt-thumb { position: relative; width: 100%; aspect-ratio: 16/9; background: #111; overflow: hidden; }
+    .yt-thumb img { width: 100%; height: 100%; object-fit: cover; opacity: 0.88; transition: opacity 0.2s, transform 0.3s; }
+    .yt-card:hover .yt-thumb img { opacity: 1; transform: scale(1.04); }
+    .yt-play { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 48px; height: 48px; background: rgba(255,255,255,0.92); border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 20px rgba(0,0,0,0.5); pointer-events: none; transition: transform 0.2s, background 0.2s; }
+    .yt-card:hover .yt-play { transform: translate(-50%, -50%) scale(1.12); background: var(--accent); }
+    .yt-play svg { width: 18px; height: 18px; fill: #064e3b; margin-left: 3px; }
+    .yt-card:hover .yt-play svg { fill: #000; }
+    .yt-cat-badge { position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); border-radius: 6px; padding: 3px 9px; font-size: .7rem; font-weight: 800; color: var(--accent); border: 1px solid rgba(0,229,204,0.25); }
+    .yt-info { padding: 14px 16px; }
+    .yt-title { font-size: .9rem; font-weight: 700; color: #1D1715; margin-bottom: 5px; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; }
+    .yt-desc { font-size: .78rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 1; line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+
+    /* ══ FILTER CHIPS ══ */
+    .filter-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+    .filter-chip { padding: 6px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); font-size: .8rem; font-weight: 700; cursor: pointer; transition: all .18s; white-space: nowrap; font-family: inherit; }
+    .filter-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .filter-chip.active { border-color: var(--accent); background: rgba(0,229,204,0.1); color: var(--accent); }
+
+    /* ══ SEARCH ══ */
+    .yt-search { width: 100%; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 11px 18px; color: var(--ink); font: inherit; font-size: .9rem; outline: none; transition: border-color .2s, box-shadow .2s; margin-bottom: 18px; box-sizing: border-box; }
+    .yt-search:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,229,204,0.1); }
+
+    /* ══ EMPTY / LOADING ══ */
+    .yt-empty { text-align: center; padding: 56px 20px; color: var(--muted); }
+    .yt-empty .e-icon { font-size: 3rem; margin-bottom: 14px; opacity: .4; }
+    .yt-spinner { display: inline-block; width: 32px; height: 32px; border-radius: 50%; border: 3px solid rgba(0,229,204,0.15); border-top-color: var(--accent); animation: spin .75s linear infinite; margin-bottom: 10px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+  <link rel="stylesheet" href="assets/css/theme-academic.css?v=3" />
+</head>
+<body>
+  <header class="topbar"><div class="container nav"><a class="brand" href="index.html"><img src="assets/images/logo.jpg" alt="Dr.AIMSS Logo" class="brand-logo" /><span>Dr.AIMSS EDUCATIONAL ACADEMY</span></a><nav class="nav-links"><a href="index.html">Home</a><a href="#" data-logout id="navLogout">Logout</a></nav></div></header>
+  <main class="portal-shell">
+    <div class="portal-side-overlay" id="sidebarOverlay"></div>
+    <aside class="portal-side" id="portalSidebar">
+      <div class="sidebar-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div style="width:36px; height:36px; background:#C2185B; border-radius:8px; display:flex; align-items:center; justify-content:center; color:#FFFFFF; font-weight:bold;">DA</div>
+          <span style="font-size: 1.1rem; font-weight: 800; font-family:'Outfit',sans-serif;">Dr.AIMSS</span>
+        </div>
+        <button id="sidebarCloseBtn" class="btn btn-soft" style="padding: 4px 8px; border: none; display: none;">
+          <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="portal-title">MAIN</div>
+      <a class="portal-link" href="student-dashboard.html">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        Student Profile
+      </a>
+
+      <div class="portal-title">CONTENT STUDIO</div>
+      <a class="portal-link" href="study-materials.html">
+        <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+        Study Materials
+      </a>
+      <a class="portal-link" href="ai-pdf-generator.html">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+        ePDF Generator
+      </a>
+      <a class="portal-link active" href="student-videos.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="2" y1="7" x2="7" y2="7"></line><line x1="2" y1="17" x2="7" y2="17"></line><line x1="17" y1="17" x2="22" y2="17"></line><line x1="17" y1="7" x2="22" y2="7"></line></svg>
+        Video Lectures
+      </a>
+
+      <!-- Programming sub-links (student view-only) -->
+      <div class="portal-title">PROGRAMMING</div>
+      <a class="portal-link" href="#" onclick="filterByCategory('Python');return false;">
+        <span style="font-size:1rem;">🐍</span> Python
+      </a>
+      <a class="portal-link" href="#" onclick="filterByCategory('C');return false;">
+        <span style="font-size:1rem;">⚙️</span> C
+      </a>
+      <a class="portal-link" href="#" onclick="filterByCategory('C++');return false;">
+        <span style="font-size:1rem;">🔧</span> C++
+      </a>
+      <a class="portal-link" href="#" onclick="filterByCategory('Java');return false;">
+        <span style="font-size:1rem;">☕</span> Java
+      </a>
+      <a class="portal-link" href="#" onclick="filterByCategory('JavaScript');return false;">
+        <span style="font-size:1rem;">🌐</span> JavaScript
+      </a>
+
+      <div class="portal-title">ASSESSMENT</div>
+      <a class="portal-link" href="mcq-test.html">
+        <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+        MCQ Test
+      </a>
+      <a class="portal-link" href="mcq-store.html" id="storeLink" style="position:relative;">
+        <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 01-8 0"></path></svg>
+        🏪 Store
+        <span id="sideStorePts" style="margin-left:auto;background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;font-size:.68rem;font-weight:900;padding:2px 7px;border-radius:999px;">0 pts</span>
+      </a>
+
+      <div class="sidebar-footer" style="margin-top: auto; padding-top: 24px; border-top: 1px solid var(--line);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span style="font-weight:700; font-size:0.95rem; display:flex; align-items:center; gap:6px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38a169" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            <span id="sidePointsText">0 pts</span>
+          </span>
+          <span id="sideCashbackText" style="font-weight:800; font-size:0.85rem; padding:3px 9px; border-radius:999px; background:linear-gradient(135deg,#f59e0b,#d97706); color:#000;">₹ 0</span>
+        </div>
+        <div style="width:100%; height:6px; background:var(--surface-2); border-radius:4px; overflow:hidden;">
+          <div id="sidePointsBar" style="width:0%; height:100%; background:#38a169; border-radius:4px;"></div>
+        </div>
+        <div style="font-size:0.8rem; color:var(--muted); margin-top:6px;">Free Plan</div>
+      </div>
+    </aside>
+
+    <section class="portal-main">
+      <div class="glass card" style="padding:28px;">
+        <!-- Header -->
+        <div style="margin-bottom:24px;">
+          <h1 style="font-size:1.6rem;font-weight:800;margin:0 0 6px;color:#1D1715;">🎬 Video Lectures</h1>
+          <p style="color:var(--muted);margin:0;font-size:.9rem;">Watch high-quality video lectures shared by your teachers. <span style="color:var(--accent);font-weight:700;">View Only</span> — teacher-curated content.</p>
+        </div>
+
+        <!-- Search -->
+        <input id="ytSearch" class="yt-search" type="text" placeholder="🔍 Search videos by title or category…" oninput="renderVideos()" autocomplete="off" />
+
+        <!-- Filter Chips -->
+        <div class="filter-chips" id="filterChips">
+          <button class="filter-chip active" data-cat="all" onclick="filterByCategory('all')">🎬 All</button>
+          <button class="filter-chip" data-cat="Python" onclick="filterByCategory('Python')">🐍 Python</button>
+          <button class="filter-chip" data-cat="C" onclick="filterByCategory('C')">⚙️ C</button>
+          <button class="filter-chip" data-cat="C++" onclick="filterByCategory('C++')">🔧 C++</button>
+          <button class="filter-chip" data-cat="Java" onclick="filterByCategory('Java')">☕ Java</button>
+          <button class="filter-chip" data-cat="JavaScript" onclick="filterByCategory('JavaScript')">🌐 JavaScript</button>
+          <button class="filter-chip" data-cat="NEET" onclick="filterByCategory('NEET')">🔬 NEET</button>
+          <button class="filter-chip" data-cat="JEE" onclick="filterByCategory('JEE')">⚙️ JEE</button>
+          <button class="filter-chip" data-cat="Physics" onclick="filterByCategory('Physics')">⚡ Physics</button>
+          <button class="filter-chip" data-cat="Chemistry" onclick="filterByCategory('Chemistry')">🧪 Chemistry</button>
+          <button class="filter-chip" data-cat="Biology" onclick="filterByCategory('Biology')">🧬 Biology</button>
+          <button class="filter-chip" data-cat="Maths" onclick="filterByCategory('Maths')">📐 Maths</button>
+          <button class="filter-chip" data-cat="General" onclick="filterByCategory('General')">📚 General</button>
+        </div>
+
+        <!-- Video Grid -->
+        <div id="ytGrid" class="yt-grid">
+          <div class="yt-empty" style="grid-column:1/-1;">
+            <div class="yt-spinner"></div>
+            <div>Loading videos…</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ══ VIDEO PLAYER MODAL ══ -->
+  <div id="vidPlayerOverlay" class="vid-player-overlay" role="dialog" aria-modal="true" aria-label="Video Player" onclick="if(event.target===this)closePlayer()">
+    <div class="vid-player-modal">
+      <div class="vid-player-header">
+        <h2 class="vid-player-title" id="vidPlayerTitle">Video</h2>
+        <button class="vid-player-close" id="vidPlayerClose" onclick="closePlayer()" aria-label="Close player">✕</button>
+      </div>
+      <div class="vid-iframe-wrap">
+        <iframe id="vidPlayerFrame" src="" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" loading="lazy"></iframe>
+      </div>
+      <div class="vid-player-footer">
+        <div class="vid-player-meta" id="vidPlayerMeta"></div>
+        <a id="vidPlayerYTBtn" href="#" target="_blank" rel="noopener" class="btn btn-soft" style="margin:0;font-size:0.8rem;">Open on YouTube ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Search Modal -->
+  <div id="aiSearchModal" class="ai-search-modal">
+    <div class="ai-search-box">
+      <input id="aiSearchInput" class="ai-search-input" type="text" placeholder="Type a question (e.g. 'What is Photosynthesis?')" autocomplete="off" />
+      <div id="aiSearchResults" class="ai-search-results">
+        <p style="color: var(--muted); text-align: center; margin-top: 20px;">Press Enter to search with AI Assistant.</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="assets/js/supabase-auth.js?v=2"></script>
+  <script>
+    // Guard: allow students and teachers to view video lectures
+    // IMPORTANT: call loadVideos() only AFTER profile is fetched to avoid race condition
+    (async function() {
+      const client = DrAuth.getClient();
+      if (!client) { window.location.href = 'student-login.html'; return; }
+
+      // Poll for active session (up to 10 × 300ms = 3 s)
+      let session = null;
+      for (let i = 0; i < 10; i++) {
+        const res = await client.auth.getSession();
+        if (res.data?.session) { session = res.data.session; break; }
+        await new Promise(r => setTimeout(r, 300));
+      }
+      if (!session) { window.location.href = 'student-login.html'; return; }
+
+      // Fetch profile
+      const { data: profile } = await client.from('profiles')
+        .select('role, institution_id, class_name, board')
+        .eq('id', session.user.id)
+        .single();
+
+      if (profile && !['student', 'teacher'].includes(profile.role)) {
+        window.location.href = 'student-login.html';
+        return;
+      }
+
+      // Populate DrAuth cache
+      if (profile) {
+        DrAuth.setInstitutionId(profile.institution_id || null);
+        DrAuth.setRole(profile.role);
+        if (profile.class_name) {
+          try { sessionStorage.setItem('draimss_student_class', profile.class_name); } catch(_) {}
+          try { localStorage.setItem('student-class', profile.class_name); } catch(_) {}
+        }
+        if (profile.board) {
+          try { sessionStorage.setItem('draimss_student_board', profile.board); } catch(_) {}
+          try { localStorage.setItem('student-board', profile.board); } catch(_) {}
+        }
+      }
+
+      // Mark guard done — loadVideos() will read these globals
+      window._drAuthReady = true;
+      window._drStudentClass = profile?.class_name || null;
+      window._drStudentBoard = profile?.board || null;
+      window._drInstId       = profile?.institution_id || null;
+
+      // Now safe to load videos
+      if (typeof loadVideos === 'function') loadVideos();
+    })();
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="assets/js/ai-resilience.js?v=10"></script>
+  <script src="assets/js/main.js?v=6"></script>
+  <script>
+    // Sync store points badge in sidebar
+    (function() {
+      const pts = parseInt(localStorage.getItem('student-points') || '0');
+      const cash = parseInt(localStorage.getItem('student-cashback-total') || '0');
+      const el = document.getElementById('sideStorePts');
+      if (el) el.textContent = pts + ' pts';
+      const sp = document.getElementById('sidePointsText');
+      if (sp) sp.textContent = pts + ' pts';
+      const bar = document.getElementById('sidePointsBar');
+      if (bar) bar.style.width = Math.min(100, Math.round(pts / 10)) + '%';
+      const sc = document.getElementById('sideCashbackText');
+      if (sc) sc.textContent = '₹ ' + cash.toLocaleString('en-IN');
+    })();
+
+    /* ══════════════════════════════════════
+       VIDEO VIEWER  —  Students: read-only
+       Reads from yt_videos Supabase table
+    ══════════════════════════════════════ */
+    let allVideos = [];
+    let activeCategory = 'all';
+
+    function escHtml(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function safeYtId(id) {
+      const s = String(id == null ? '' : id).trim();
+      return /^[a-zA-Z0-9_-]{6,20}$/.test(s) ? s : '';
+    }
+
+    async function loadVideos() {
+      const grid = document.getElementById('ytGrid');
+      try {
+        const client = DrAuth.getClient();
+        if (!client) throw new Error('Supabase client not available');
+
+        // Use globals set by the auth guard (most reliable source)
+        const studentClass = window._drStudentClass
+          || DrAuth.getClassName()
+          || sessionStorage.getItem('draimss_student_class')
+          || localStorage.getItem('student-class')
+          || null;
+        const studentBoard = window._drStudentBoard
+          || DrAuth.getBoard()
+          || sessionStorage.getItem('draimss_student_board')
+          || localStorage.getItem('student-board')
+          || null;
+        const instId = window._drInstId
+          || DrAuth.getInstitutionId()
+          || sessionStorage.getItem('draimss_institution_id')
+          || null;
+
+        // Fetch ALL videos — no institution filter to avoid mismatch issues
+        // Class/board filtering is done client-side below
+        const { data, error } = await client
+          .from('yt_videos')
+          .select('id, title, video_id, category, description, class_name, board, institution_id, created_at')
+          .order('created_at', { ascending: false });
+
+        if (error) throw error;
+
+        const rows = data || [];
+
+        // Filter: institution match OR no institution data
+        // Then filter by class+board
+        allVideos = rows.filter(v => {
+          // Institution filter: if both have institution_id, they must match.
+          // If either is missing, skip institution check (be permissive).
+          const instMatch = !instId || !v.institution_id || v.institution_id === instId;
+
+          // Class filter
+          const classMatch = !studentClass
+            || (v.class_name || 'all') === 'all'
+            || String(v.class_name).toLowerCase() === String(studentClass).toLowerCase();
+
+          // Board filter
+          const boardMatch = !studentBoard
+            || (v.board || 'all') === 'all'
+            || (v.board || '').toLowerCase() === (studentBoard || '').toLowerCase();
+
+          return instMatch && classMatch && boardMatch;
+        });
+
+        // Check URL param ?cat=
+        const urlCat = new URLSearchParams(window.location.search).get('cat');
+        if (urlCat) filterByCategory(urlCat);
+        else renderVideos();
+
+      } catch(e) {
+        if (grid) grid.innerHTML = `
+          <div class="yt-empty" style="grid-column:1/-1;">
+            <div class="e-icon">⚠️</div>
+            <div style="color:#f87171;font-size:.9rem;">Could not load videos.<br><small>${escHtml(e.message)}</small></div>
+          </div>`;
+      }
+    }
+
+    // Don't auto-call loadVideos on DOMContentLoaded — auth guard calls it
+    // after profile is loaded (avoiding race condition)
+    window.addEventListener('DOMContentLoaded', () => {
+      // Fallback: if auth guard already finished before DOMContentLoaded
+      if (window._drAuthReady) loadVideos();
+      // Otherwise the guard will call loadVideos() when done
+    });
+
+    function filterByCategory(cat) {
+      activeCategory = cat;
+      document.querySelectorAll('.filter-chip').forEach(c => {
+        c.classList.toggle('active', c.dataset.cat === cat);
+      });
+      // Also update programming sidebar links
+      document.querySelectorAll('.portal-link').forEach(a => {
+        const txt = a.textContent.trim();
+        const progLangs = ['Python','C','C++','Java','JavaScript'];
+        if (progLangs.includes(txt)) {
+          a.classList.toggle('active', txt === cat);
+        }
+      });
+      renderVideos();
+    }
+
+    function renderVideos() {
+      const q = (document.getElementById('ytSearch')?.value || '').toLowerCase().trim();
+      const filtered = allVideos.filter(v => {
+        const matchCat = activeCategory === 'all' || v.category === activeCategory;
+        const matchQ   = !q || v.title.toLowerCase().includes(q)
+                           || (v.description || '').toLowerCase().includes(q)
+                           || v.category.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      const grid = document.getElementById('ytGrid');
+      if (!grid) return;
+      if (filtered.length === 0) {
+        const label = activeCategory !== 'all' ? ` for <strong>${escHtml(activeCategory)}</strong>` : '';
+        grid.innerHTML = `<div class="yt-empty" style="grid-column:1/-1;"><div class="e-icon">📭</div><div>No videos found${label}. Ask your teacher to add some!</div></div>`;
+        return;
+      }
+
+      grid.innerHTML = '';
+      filtered.forEach(v => {
+        const vid = safeYtId(v.video_id);
+        const thumb = vid ? `https://img.youtube.com/vi/${vid}/mqdefault.jpg` : '';
+        const card = document.createElement('div');
+        card.className = 'yt-card';
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('aria-label', 'Play: ' + String(v.title || ''));
+        card.innerHTML = `
+          <div class="yt-thumb">
+            ${thumb ? `<img src="${thumb}" alt="${escHtml(v.title)}" loading="lazy" onerror="this.parentElement.style.background='#1a1a2e'">` : `<div style="width:100%;height:100%;background:#1a1a2e;"></div>`}
+            <div class="yt-cat-badge">${escHtml(v.category)}</div>
+            <div class="yt-play">
+              <svg viewBox="0 0 24 24"><path d="M5 3l14 9-14 9V3z"/></svg>
+            </div>
+          </div>
+          <div class="yt-info">
+            <div class="yt-title">${escHtml(v.title)}</div>
+            ${v.description ? `<div class="yt-desc">${escHtml(v.description)}</div>` : ''}
+          </div>`;
+        card.onclick = () => openPlayer(v);
+        card.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') openPlayer(v); };
+        grid.appendChild(card);
+      });
+    }
+
+    function openPlayer(v) {
+      const vid = safeYtId(v.video_id);
+      if (!vid) return;
+      document.getElementById('vidPlayerTitle').textContent = v.title;
+      document.getElementById('vidPlayerMeta').textContent =
+        v.category + (v.description ? ' · ' + v.description : '');
+      document.getElementById('vidPlayerFrame').src =
+        `https://www.youtube.com/embed/${vid}?autoplay=1&rel=0`;
+      document.getElementById('vidPlayerYTBtn').href =
+        `https://www.youtube.com/watch?v=${vid}`;
+      document.getElementById('vidPlayerOverlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closePlayer() {
+      document.getElementById('vidPlayerOverlay').classList.remove('open');
+      document.getElementById('vidPlayerFrame').src = '';
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closePlayer(); });
+  </script>
+</body>
+</html>

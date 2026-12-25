@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Portal Login | Dr.AIMSS EDUCATIONAL ACADEMY</title>
+  <meta name="description" content="Select your role to login to Dr.AIMSS portal — Student or Teacher." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <style>
+    body { min-height: 100dvh; display: flex; flex-direction: column; background: #040408; background-image: radial-gradient(rgba(0,229,204,0.04) 1px, transparent 1px); background-size: 28px 28px; }
+    .portal-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 16px;
+    }
+    .portal-selector {
+      width: min(780px, 100%);
+      text-align: center;
+    }
+    .portal-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 229, 204, 0.08);
+      border: 1px solid rgba(0, 229, 204, 0.28);
+      border-radius: 999px;
+      padding: 6px 18px;
+      font-size: .8rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+    .portal-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      color: #fff;
+      margin: 0 0 12px;
+      line-height: 1.1;
+    }
+    .portal-title span {
+      background: linear-gradient(135deg, #C2185B, #1E3A5F);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .portal-subtitle {
+      color: #94a3b8;
+      font-size: 1rem;
+      margin: 0 0 48px;
+    }
+
+    /* Role cards */
+    .role-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    /* Admin card spans full width on its own row */
+    .role-card.admin-card {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      align-items: center;
+      gap: 24px;
+      padding: 28px 36px;
+    }
+    .admin-card .role-info { flex: 1; text-align: left; }
+    .admin-card .role-perks { margin-top: 8px; }
+    .admin-card .role-arrow { margin-top: 0; margin-left: auto; white-space: nowrap; }
+    @media (max-width: 560px) {
+      .role-cards { grid-template-columns: 1fr; }
+      .role-card.admin-card { flex-direction: column; align-items: flex-start; }
+      .admin-card .role-arrow { margin-left: 0; }
+    }
+
+    .role-card {
+      position: relative;
+      padding: 36px 28px;
+      border-radius: 24px;
+      border: 1px solid rgba(255,255,255,0.1);
+      cursor: pointer;
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+      overflow: hidden;
+      transition: transform .3s cubic-bezier(.34,1.56,.64,1), box-shadow .3s, border-color .3s;
+    }
+    .role-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity .3s;
+    }
+    .role-card:hover {
+      transform: translateY(-6px);
+    }
+    .role-card:hover::before { opacity: 1; }
+
+    /* Student card */
+    .role-card.student {
+      background: linear-gradient(160deg, rgba(0,229,204,0.06) 0%, rgba(0,0,0,0.95) 100%);
+    }
+    .role-card.student::before {
+      background: linear-gradient(160deg, rgba(0,229,204,0.18), rgba(0,229,204,0.02));
+    }
+    .role-card.student { border-color: rgba(0,229,204,0.22); }
+    .role-card.student:hover {
+      border-color: rgba(0,229,204,0.7);
+      box-shadow: 0 24px 60px rgba(0,229,204,0.2);
+    }
+
+    /* Teacher card */
+    .role-card.teacher {
+      background: linear-gradient(160deg, rgba(229,228,227,0.05) 0%, rgba(10,10,15,0.85) 100%);
+    }
+    .role-card.teacher::before {
+      background: linear-gradient(160deg, rgba(229,228,227,0.18), rgba(229,228,227,0.02));
+    }
+    .role-card.teacher { border-color: rgba(229,228,227,0.18); }
+    .role-card.teacher:hover {
+      border-color: rgba(229,228,227,0.55);
+      box-shadow: 0 24px 60px rgba(229,228,227,0.15);
+    }
+
+    /* Admin card */
+    .role-card.admin-card {
+      background: linear-gradient(135deg, rgba(220,38,38,0.07) 0%, rgba(234,179,8,0.04) 50%, rgba(0,0,0,0.97) 100%);
+      border-color: rgba(220,38,38,0.28);
+    }
+    .role-card.admin-card::before {
+      background: linear-gradient(135deg, rgba(220,38,38,0.18), rgba(234,179,8,0.08), transparent);
+    }
+    .role-card.admin-card:hover {
+      border-color: rgba(220,38,38,0.65);
+      box-shadow: 0 24px 60px rgba(220,38,38,0.18), 0 0 0 1px rgba(234,179,8,0.1);
+    }
+    .admin-card .role-icon { background: rgba(220,38,38,0.15); color: #f87171; }
+    .admin-card .role-perk { background: rgba(220,38,38,0.1); color: #fca5a5; border: 1px solid rgba(220,38,38,0.2); }
+    .admin-card .role-arrow { color: #f87171; }
+    .admin-card .role-name { font-size: 1.2rem; }
+    .admin-shield {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(234,179,8,0.1); border: 1px solid rgba(234,179,8,0.25);
+      border-radius: 999px; padding: 3px 12px;
+      font-size: .7rem; font-weight: 800; color: #fbbf24;
+      letter-spacing: .05em; text-transform: uppercase;
+    }
+
+    .role-icon {
+      width: 56px; height: 56px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      position: relative;
+      z-index: 1;
+    }
+    .student .role-icon { background: rgba(0,229,204,0.15); color: var(--accent); }
+    .teacher .role-icon { background: rgba(255,215,0,0.12); color: #ffd700; }
+
+    .role-name {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #fff;
+      margin: 0;
+      position: relative;
+      z-index: 1;
+    }
+    .role-desc {
+      font-size: .88rem;
+      color: #94a3b8;
+      margin: 0;
+      line-height: 1.5;
+      position: relative;
+      z-index: 1;
+    }
+    .role-perks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+      position: relative;
+      z-index: 1;
+    }
+    .role-perk {
+      font-size: .72rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .student .role-perk { background: rgba(139,92,246,0.15); color: #c4b5fd; border: 1px solid rgba(139,92,246,0.2); }
+    .teacher .role-perk { background: rgba(245,158,11,0.1); color: #fbbf24; border: 1px solid rgba(245,158,11,0.2); }
+
+    .role-arrow {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: .85rem;
+      font-weight: 700;
+      position: relative;
+      z-index: 1;
+      transition: gap .2s;
+    }
+    .student .role-arrow { color: #C2185B; }
+    .teacher .role-arrow { color: #fbbf24; }
+    .role-card:hover .role-arrow { gap: 10px; }
+
+    .portal-footer {
+      margin-top: 36px;
+      color: #64748b;
+      font-size: .82rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .portal-footer svg { color: #22c55e; }
+  </style>
+  <link rel="stylesheet" href="assets/css/theme-academic.css?v=3" />
+</head>
+<body>
+  <div class="grid-noise"></div>
+  <div class="orb one"></div><div class="orb two"></div><div class="orb three"></div><div class="orb four"></div>
+
+  <header class="topbar">
+    <div class="container nav">
+      <a class="brand" href="index.html">
+        <img src="assets/images/logo.jpg" alt="Dr.AIMSS Logo" class="brand-logo" />
+        <span>Dr.AIMSS EDUCATIONAL ACADEMY</span>
+      </a>
+      <div class="nav-tools">
+        <a class="btn btn-soft" href="index.html">← Home</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="portal-wrap">
+    <div class="portal-selector">
+      <div class="portal-eyebrow">🔐 Secure Portal Access</div>
+      <h1 class="portal-title">Sign In to <span>Dr.AIMSS</span></h1>
+      <p class="portal-subtitle">Choose your role to access your dedicated learning or teaching dashboard.</p>
+
+      <div class="role-cards">
+        <!-- Student Card -->
+        <a class="role-card student" href="student-login.html" id="studentRoleCard">
+          <div class="role-icon">🎓</div>
+          <p class="role-name">Student</p>
+          <p class="role-desc">Access MCQ tests, AI study tools, eBook generator, and your personal learning dashboard.</p>
+          <div class="role-perks">
+            <span class="role-perk">MCQ Tests</span>
+            <span class="role-perk">AI eBooks</span>
+            <span class="role-perk">Study Materials</span>
+            <span class="role-perk">Rewards</span>
+          </div>
+          <div class="role-arrow">
+            Enter Student Portal
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+          </div>
+        </a>
+
+        <!-- Teacher Card -->
+        <a class="role-card teacher" href="teacher-login.html" id="teacherRoleCard">
+          <div class="role-icon">📚</div>
+          <p class="role-name">Teacher</p>
+          <p class="role-desc">Access the command center to track student progress, manage assessments, and upload lecture videos.</p>
+          <div class="role-perks">
+            <span class="role-perk">Progress Tracker</span>
+            <span class="role-perk">MCQ Manager</span>
+            <span class="role-perk">Video Upload</span>
+            <span class="role-perk">Reports</span>
+          </div>
+          <div class="role-arrow">
+            Enter Teacher Portal
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+          </div>
+        </a>
+
+        <!-- Admin / Headmaster Card -->
+        <a class="role-card admin-card" href="admin-login.html" id="adminRoleCard">
+          <div class="role-icon">🛡️</div>
+          <div class="role-info">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+              <p class="role-name" style="margin:0;">Admin / Headmaster</p>
+              <span class="admin-shield">👑 Restricted Access</span>
+            </div>
+            <p class="role-desc" style="margin:0;">Monitor all teacher and student activity, uploaded files, test results, and login events from one unified command center.</p>
+            <div class="role-perks">
+              <span class="role-perk">Live Monitor</span>
+              <span class="role-perk">All Users</span>
+              <span class="role-perk">File Audit</span>
+              <span class="role-perk">Test Reports</span>
+              <span class="role-perk">Activity Logs</span>
+            </div>
+          </div>
+          <div class="role-arrow">
+            Headmaster Portal
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+          </div>
+        </a>
+      </div>
+
+      <div style="margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <a href="admission.html" style="padding:8px 14px;border-radius:10px;background:#C2185B;border:1px solid #C2185B;color:#FFFFFF;font-size:.82rem;font-weight:700;text-decoration:none;">🪪 Admission &amp; ₹99 Payment</a>
+        <a href="id-card.html" style="padding:8px 14px;border-radius:10px;background:rgba(30,58,95,0.1);border:1px solid rgba(30,58,95,0.3);color:#162C49;font-size:.82rem;font-weight:700;text-decoration:none;">🎴 Digital ID Card</a>
+        <a href="courses.html" style="padding:8px 14px;border-radius:10px;background:#FAF8FA;border:1px solid #D4C8D4;color:#C2185B;font-size:.82rem;font-weight:700;text-decoration:none;">💳 Course Plans</a>
+      </div>
+
+      <div class="portal-footer">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        All logins are secured and role-verified via Supabase Auth
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer"><div class="container">Portal Login | Dr.AIMSS EDUCATIONAL ACADEMY</div></footer>
+
+  <!-- Supabase CDN + Auth module (for auto-redirect if already logged in) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="assets/js/supabase-auth.js?v=2"></script>
+  <script>
+    // If user is already logged in, redirect to their portal
+    (async () => {
+      try {
+        const supabase = window.__supabaseClient ||
+          window.supabase.createClient(
+            'https://pgrjzsqylhchmelmwhkv.supabase.co',
+            'sb_publishable_iw8Pmvpylj0rGyl5Bs_19w_SEdfUdYh'
+          );
+        window.__supabaseClient = supabase;
+
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) return; // Not logged in — show role selector
+
+        // Fetch role and redirect
+        const { data } = await supabase.from('profiles').select('role').eq('id', session.user.id).single();
+        if (data?.role === 'student') window.location.href = 'student-dashboard.html';
+        else if (data?.role === 'teacher') window.location.href = 'command-center.html';
+        else if (data?.role === 'admin') window.location.href = 'admin-dashboard.html';
+      } catch (_) {
+        // Silent fail — just show role selector
+      }
+    })();
+  </script>
+  <script src="assets/js/main.js?v=5"></script>
+</body>
+</html>

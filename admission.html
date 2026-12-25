@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Admission & ₹99 Verification | Dr.AIMSS EDUCATIONAL ACADEMY</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <style>
+    body { background:#FAF8FA; color:#1D1715; min-height:100vh; }
+    .adm-wrap { width:min(1120px,92%); margin:32px auto 64px; }
+    .adm-stepper { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:26px; }
+    .adm-step { background:#FFFFFF; border:1px solid #E4DCE4; border-radius:12px; padding:12px 14px; display:flex; align-items:center; gap:10px; font-size:.8rem; font-weight:700; color:#6E615A; }
+    .adm-step.active { border-color:#C2185B; background:rgba(194,24,91,0.06); color:#C2185B; }
+    .adm-step.done { border-color:#1E3A5F; background:rgba(30,58,95,0.07); color:#162C49; }
+    .adm-step-num { width:26px; height:26px; border-radius:8px; background:#F3EFF3; display:grid; place-items:center; font-family:'Outfit',sans-serif; font-weight:800; flex-shrink:0; }
+    .adm-grid { display:grid; grid-template-columns:1.45fr 1fr; gap:24px; align-items:start; }
+    @media(max-width:880px){ .adm-grid{grid-template-columns:1fr;} .adm-stepper{grid-template-columns:1fr 1fr;} }
+    .adm-card { background:#FFFFFF; border:1px solid #E4DCE4; border-radius:16px; padding:26px; box-shadow:0 10px 30px rgba(194,24,91,0.06); }
+    .adm-card h1, .adm-card h2 { font-family:'Outfit',sans-serif; color:#1D1715; }
+    .adm-sub { color:#5E524C; font-size:.9rem; line-height:1.6; margin-top:6px; max-width:64ch; }
+    .adm-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:20px; }
+    @media(max-width:600px){ .adm-form-grid{grid-template-columns:1fr;} }
+    .adm-field label { display:block; font-size:.76rem; font-weight:800; color:#4A3F3A; margin-bottom:6px; text-transform:uppercase; letter-spacing:.05em; }
+    .adm-field input, .adm-field select { width:100%; background:#FFFFFF; border:1px solid #D4C8D4; border-radius:10px; padding:11px 13px; color:#1D1715; font:600 .9rem 'Manrope',sans-serif; outline:none; }
+    .adm-field input:focus, .adm-field select:focus { border-color:#C2185B; }
+    .photo-box { display:flex; align-items:center; gap:16px; margin-top:18px; padding:14px; border-radius:12px; background:#FAF8FA; border:1px dashed rgba(194,24,91,0.28); }
+    .photo-preview { width:72px; height:72px; border-radius:12px; background:#F3EFF3; border:1px solid #D4C8D4; overflow:hidden; display:grid; place-items:center; font-size:1.7rem; flex-shrink:0; }
+    .photo-preview img { width:100%; height:100%; object-fit:cover; }
+    .fee-summary { background:#FFFFFF; border:1.5px solid #C2185B; border-radius:16px; padding:22px; }
+    .fee-price { font-family:'Outfit',sans-serif; font-size:2.4rem; font-weight:900; color:#C2185B; line-height:1.1; margin:10px 0 4px; }
+    .fee-list { list-style:none; padding:0; margin:16px 0; display:grid; gap:9px; font-size:.86rem; color:#4A3F3A; }
+    .fee-list li { display:flex; align-items:center; gap:8px; }
+    .btn-pay { width:100%; padding:14px 18px; border:none; border-radius:10px; background:#C2185B; color:#FFFFFF; font:800 .98rem 'Outfit',sans-serif; cursor:pointer; box-shadow:0 8px 20px rgba(194,24,91,0.22); transition:transform .15s, background .2s; }
+    .btn-pay:hover { transform:translateY(-1px); background:#9B1148; }
+    .btn-pay:disabled { opacity:.55; cursor:not-allowed; }
+    .adm-paid-banner { margin-top:18px; padding:18px; border-radius:14px; background:rgba(30,58,95,0.06); border:1px solid rgba(30,58,95,0.3); }
+    .adm-id-chip { display:inline-block; font-family:monospace; font-size:1.05rem; font-weight:800; color:#C2185B; background:#FFFFFF; padding:6px 12px; border-radius:8px; margin:8px 0; border:1px solid rgba(194,24,91,0.25); }
+    .adm-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+    .btn-sec { padding:10px 16px; border-radius:10px; border:1px solid #D4C8D4; background:#FFFFFF; color:#C2185B; font:700 .86rem 'Manrope',sans-serif; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:7px; }
+    .btn-sec:hover { border-color:#C2185B; background:rgba(194,24,91,0.05); }
+    .role-pills { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:16px; }
+    .role-pill { padding:11px 10px; border-radius:10px; border:1.5px solid #E4DCE4; background:#FAF8FA; color:#5E524C; font:700 .84rem 'Manrope',sans-serif; cursor:pointer; text-align:center; }
+    .role-pill.active { border-color:#C2185B; background:#C2185B; color:#FFFFFF; }
+    .err-msg { color:#B91C1C; font-size:.84rem; font-weight:700; margin-top:10px; min-height:20px; }
+  </style>
+  <link rel="stylesheet" href="assets/css/theme-academic.css?v=3" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container nav">
+      <a class="brand" href="index.html">
+        <img src="assets/images/logo.jpg" alt="Dr.AIMSS Logo" class="brand-logo" />
+        <span>Dr.AIMSS EDUCATIONAL ACADEMY</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a class="active" href="admission.html">Admission</a>
+        <a href="id-card.html">ID Card</a>
+        <a href="courses.html">Courses</a>
+        <a href="login.html">Portals</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="adm-wrap">
+    <div class="adm-stepper" id="admStepper">
+      <div class="adm-step done"><span class="adm-step-num">1</span>Register / Profile</div>
+      <div class="adm-step active" id="stepPay"><span class="adm-step-num">2</span>Pay ₹99 Fee</div>
+      <div class="adm-step" id="stepId"><span class="adm-step-num">3</span>Digital ID Card</div>
+      <div class="adm-step" id="stepCourse"><span class="adm-step-num">4</span>Choose Course</div>
+    </div>
+
+    <div class="adm-grid">
+      <section class="adm-card">
+        <span style="display:inline-block;font-size:.72rem;font-weight:800;color:#C2185B;background:rgba(194,24,91,0.08);border:1px solid rgba(194,24,91,0.22);padding:4px 10px;border-radius:999px;margin-bottom:10px;">MANDATORY STEP 1</span>
+        <h1 style="font-size:1.75rem;margin-bottom:6px;">Institute Admission &amp; Identity Verification</h1>
+        <p class="adm-sub">Every Student, Teacher, and Staff member completes one-time admission (₹99) to receive an official Admission ID and Digital Identity Card before accessing courses.</p>
+
+        <div class="role-pills" id="rolePills">
+          <button type="button" class="role-pill active" data-role="student">🎓 Student</button>
+          <button type="button" class="role-pill" data-role="teacher">👨‍🏫 Teacher</button>
+          <button type="button" class="role-pill" data-role="staff">🪪 Other Staff</button>
+        </div>
+
+        <form id="admissionForm" onsubmit="return false;">
+          <div class="adm-form-grid">
+            <div class="adm-field">
+              <label for="admName">Full Name *</label>
+              <input id="admName" type="text" placeholder="e.g. Aarav Krishnan" required />
+            </div>
+            <div class="adm-field">
+              <label for="admEmail">Email Address *</label>
+              <input id="admEmail" type="email" placeholder="student@example.com" required />
+            </div>
+            <div class="adm-field">
+              <label for="admPhone">Mobile Number *</label>
+              <input id="admPhone" type="tel" placeholder="+91 98765 43210" required />
+            </div>
+            <div class="adm-field">
+              <label for="admInst">School / Institution Code</label>
+              <input id="admInst" type="text" value="DRAIMSS01" placeholder="DRAIMSS01" />
+            </div>
+            <div class="adm-field" id="classFieldWrap">
+              <label for="admClass">Class / Stream *</label>
+              <select id="admClass">
+                <option value="6">Class 6</option>
+                <option value="7">Class 7</option>
+                <option value="8">Class 8</option>
+                <option value="9">Class 9</option>
+                <option value="10" selected>Class 10</option>
+                <option value="11">Class 11</option>
+                <option value="12">Class 12</option>
+                <option value="neet">NEET Prep</option>
+                <option value="jee">JEE Prep</option>
+              </select>
+            </div>
+            <div class="adm-field" id="boardFieldWrap">
+              <label for="admBoard">Board</label>
+              <select id="admBoard">
+                <option value="cbse">CBSE</option>
+                <option value="stateboard">Stateboard (Matric)</option>
+              </select>
+            </div>
+            <div class="adm-field" id="deptFieldWrap" style="display:none;grid-column:1/-1;">
+              <label for="admDept">Assigned Department / Role Title</label>
+              <input id="admDept" type="text" placeholder="e.g. Mathematics & Physics / Office Admin" />
+            </div>
+          </div>
+
+          <div class="photo-box">
+            <div class="photo-preview" id="photoPreview">📷</div>
+            <div style="flex:1;">
+              <div style="font-weight:800;font-size:.88rem;color:#1D1715;">ID Card Passport Photo</div>
+              <div style="font-size:.76rem;color:#94a3b8;margin:3px 0 8px;">Upload JPG/PNG photo for your Digital Identity Card (stored locally in UI preview mode).</div>
+              <input type="file" id="photoInput" accept="image/*" style="font-size:.78rem;color:#6E615A;" />
+            </div>
+          </div>
+
+          <div class="err-msg" id="admError"></div>
+        </form>
+
+        <div class="adm-paid-banner" id="paidBanner" style="display:none;">
+          <div style="font-weight:800;color:#4ade80;font-size:1rem;">✅ Admission Verified &amp; ₹99 Paid</div>
+          <div style="font-size:.84rem;color:#6E615A;margin-top:4px;">Your unique Admission ID has been generated:</div>
+          <div class="adm-id-chip" id="generatedAdmId">—</div>
+          <div class="adm-actions">
+            <a href="id-card.html" class="btn-sec" style="background:rgba(194,24,91,0.08);border-color:rgba(194,24,91,0.3);color:#C2185B;">🪪 View Digital ID Card →</a>
+            <a href="courses.html" id="nextStepLink" class="btn-sec" style="background:rgba(30,58,95,0.10);border-color:rgba(30,58,95,0.35);color:#162C49;">📚 Choose Course &amp; Plan →</a>
+          </div>
+        </div>
+      </section>
+
+      <aside class="adm-card fee-summary">
+        <span style="font-size:.74rem;font-weight:800;letter-spacing:.06em;color:#C2185B;">ADMISSION CHECKOUT</span>
+        <div class="fee-price">₹99 <span style="font-size:.88rem;font-weight:700;color:#94a3b8;">One-Time</span></div>
+        <div style="font-size:.82rem;color:#6E615A;">Mandatory Institute Registration &amp; Digital ID Activation</div>
+
+        <ul class="fee-list">
+          <li>✓ Unique Institute Admission ID generated instantly</li>
+          <li>✓ Official Digital Identity Card (printable &amp; downloadable)</li>
+          <li>✓ Unlocks eligible Course Selection &amp; Fee Plans</li>
+          <li>✓ Gateway: <strong>Razorpay</strong> (UI Preview Mode now)</li>
+        </ul>
+
+        <button type="button" class="btn-pay" id="payAdmissionBtn">Pay ₹99 via Razorpay →</button>
+
+        <div style="margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.08);font-size:.76rem;color:#94a3b8;">
+          Already completed admission?
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+            <a href="id-card.html" class="btn-sec" style="font-size:.76rem;padding:7px 12px;">Open My ID Card</a>
+            <a href="courses.html" class="btn-sec" style="font-size:.76rem;padding:7px 12px;">Go to Courses</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="assets/js/supabase-auth.js?v=2"></script>
+  <script src="assets/js/platform-store.js?v=1"></script>
+  <script src="assets/js/payment-ui.js?v=1"></script>
+  <script src="assets/js/main.js?v=10"></script>
+  <script>
+    (function () {
+      const user = DrPlatform.getCurrentUser();
+      let selectedRole = user.role || 'student';
+      let photoDataUrl = user.photoUrl || '';
+
+      const nameEl  = document.getElementById('admName');
+      const emailEl = document.getElementById('admEmail');
+      const phoneEl = document.getElementById('admPhone');
+      const instEl  = document.getElementById('admInst');
+      const clsEl   = document.getElementById('admClass');
+      const brdEl   = document.getElementById('admBoard');
+      const deptEl  = document.getElementById('admDept');
+      const errEl   = document.getElementById('admError');
+      const payBtn  = document.getElementById('payAdmissionBtn');
+
+      function syncRoleUI() {
+        document.querySelectorAll('.role-pill').forEach(b => b.classList.toggle('active', b.dataset.role === selectedRole));
+        const isStudent = selectedRole === 'student';
+        document.getElementById('classFieldWrap').style.display = isStudent ? '' : 'none';
+        document.getElementById('boardFieldWrap').style.display = isStudent ? '' : 'none';
+        document.getElementById('deptFieldWrap').style.display  = isStudent ? 'none' : '';
+      }
+
+      document.querySelectorAll('.role-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedRole = btn.dataset.role;
+          syncRoleUI();
+        });
+      });
+
+      // Hydrate form from current user
+      nameEl.value  = user.fullName || '';
+      emailEl.value = user.email || '';
+      phoneEl.value = user.phone || '';
+      instEl.value  = user.institutionId || 'DRAIMSS01';
+      if (user.classLevel) clsEl.value = user.classLevel;
+      if (user.board) brdEl.value = user.board;
+      if (user.department) deptEl.value = user.department;
+      if (photoDataUrl) {
+        document.getElementById('photoPreview').innerHTML = `<img src="${photoDataUrl}" alt="Photo" />`;
+      }
+      syncRoleUI();
+
+      // Photo upload & client-side resize so localStorage stays compact
+      document.getElementById('photoInput').addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const size = 240;
+            canvas.width = size; canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const minDim = Math.min(img.width, img.height);
+            const sx = (img.width - minDim) / 2;
+            const sy = (img.height - minDim) / 2;
+            ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size);
+            photoDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+            document.getElementById('photoPreview').innerHTML = `<img src="${photoDataUrl}" alt="Photo" />`;
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      function renderPaidState(u) {
+        if (!u.admissionPaid) return;
+        document.getElementById('paidBanner').style.display = 'block';
+        document.getElementById('generatedAdmId').textContent = u.admissionId || '—';
+        document.getElementById('stepPay').classList.replace('active', 'done');
+        document.getElementById('stepId').classList.add('done');
+        document.getElementById('stepCourse').classList.add('active');
+        payBtn.disabled = true;
+        payBtn.textContent = '✓ ₹99 Admission Fee Paid';
+        const nextLink = document.getElementById('nextStepLink');
+        if (u.role === 'teacher') {
+          nextLink.href = 'command-center.html';
+          nextLink.textContent = '👨‍🏫 Open Teacher Command Center →';
+        } else if (u.role === 'staff') {
+          nextLink.href = 'admin-dashboard.html';
+          nextLink.textContent = '🪪 Open Staff Portal →';
+        } else {
+          nextLink.href = 'courses.html';
+          nextLink.textContent = '📚 Choose Course & Plan →';
+        }
+      }
+
+      renderPaidState(user);
+
+      payBtn.addEventListener('click', () => {
+        errEl.textContent = '';
+        const fullName = nameEl.value.trim();
+        const email    = emailEl.value.trim();
+        const phone    = phoneEl.value.trim();
+        const instId   = (instEl.value.trim() || 'DRAIMSS01').toUpperCase();
+
+        if (!fullName || !email || !phone) {
+          errEl.textContent = 'Please enter Full Name, Email, and Mobile Number before paying ₹99.';
+          return;
+        }
+
+        const patch = {
+          fullName,
+          email,
+          phone,
+          role: selectedRole,
+          institutionId: instId,
+          institutionName: 'Dr.AIMSS Educational Academy',
+          classLevel: selectedRole === 'student' ? clsEl.value : '',
+          board: selectedRole === 'student' ? brdEl.value : '',
+          department: selectedRole === 'student' ? '' : (deptEl.value.trim() || 'Faculty / Staff'),
+          photoUrl: photoDataUrl
+        };
+
+        DrPlatform.updateUserProfile(user.id, patch);
+
+        DrPay.openCheckout({
+          amountInr: 99,
+          title: 'Dr.AIMSS Academy — Admission Fee',
+          description: 'One-Time Admission & Digital ID Card',
+          prefill: { name: fullName, email, phone },
+          metadata: { type: 'admission', userId: user.id, role: selectedRole },
+          onSuccess(paymentResult) {
+            const updated = DrPlatform.completeAdmissionPayment(user.id, patch, paymentResult);
+            renderPaidState(updated);
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

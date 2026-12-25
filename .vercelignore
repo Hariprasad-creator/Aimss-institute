@@ -1,0 +1,8 @@
+database/
+*.sql
+*.py
+*.md
+.git
+.env
+.env.*
+.vercel

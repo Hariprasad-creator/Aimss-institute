@@ -1,0 +1,2987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Command Center | Dr.AIMSS EDUCATIONAL ACADEMY</title>
+  <meta name="description" content="Teacher command center — manage study materials by class and exam category." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <style>
+    /* ═══════════════ MODE TABS ═══════════════ */
+    .mode-tabs {
+      display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;
+    }
+    .mode-tab {
+      flex: 1; min-width: 140px; padding: 14px 18px;
+      background: var(--surface); border: 1.5px solid var(--line);
+      border-radius: 12px; cursor: pointer; text-align: center;
+      font-family: 'Outfit', sans-serif; font-weight: 700; font-size: .95rem;
+      color: var(--muted); transition: all .22s; position: relative; overflow: hidden;
+    }
+    .mode-tab .tab-icon { font-size: 1.4rem; display: block; margin-bottom: 4px; }
+    .mode-tab:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+    .mode-tab.active {
+      border-color: var(--accent); background: rgba(0,229,204,0.08);
+      color: var(--accent); box-shadow: 0 0 24px rgba(0,229,204,0.15);
+    }
+
+    /* ═══════════════ CLASS / EXAM SELECTOR ═══════════════ */
+    .selector-grid {
+      display: grid; gap: 10px; margin-bottom: 20px;
+    }
+    .selector-grid.classes { grid-template-columns: repeat(7, 1fr); }
+    /* Exam section uses block layout with group wrappers */
+    .exam-groups-wrap { display: flex; flex-direction: column; gap: 18px; margin-bottom: 20px; }
+
+    .exam-group-label {
+      font-size: .68rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase;
+      color: var(--muted); padding: 5px 0 8px;
+      border-bottom: 1px solid var(--line); margin-bottom: 10px;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .exam-group-label::before { content: ''; flex: none; display: inline-block; width: 3px; height: 12px; border-radius: 2px; background: var(--gold); }
+    .exam-group-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+
+    .sel-btn {
+      background: var(--surface); border: 1.5px solid var(--line);
+      border-radius: 12px; padding: 14px 8px; text-align: center;
+      cursor: pointer; transition: all .22s; font-family: 'Outfit', sans-serif;
+      font-weight: 700; font-size: .9rem; color: var(--muted); position: relative; overflow: hidden;
+    }
+    .sel-btn .sel-icon { font-size: 1.5rem; display: block; margin-bottom: 4px; }
+    .sel-btn .sel-label { display: block; font-size: .7rem; color: var(--muted-2); font-family: 'Manrope', sans-serif; }
+    .sel-btn:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); box-shadow: 0 0 16px rgba(0,229,204,0.1); }
+    .sel-btn.active { border-color: var(--accent); background: rgba(0,229,204,0.08); color: var(--accent); box-shadow: 0 0 24px rgba(0,229,204,0.18); }
+
+    /* Exam buttons use gold accent */
+    .sel-btn.exam-btn:hover { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 16px rgba(255,215,0,0.12); }
+    .sel-btn.exam-btn.active { border-color: var(--gold); background: rgba(255,215,0,0.07); color: var(--gold); box-shadow: 0 0 24px rgba(255,215,0,0.18); }
+
+    /* ═══════════════ BREADCRUMB ═══════════════ */
+    .breadcrumb {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      padding: 10px 16px; background: var(--surface-2);
+      border: 1px solid var(--line); border-radius: 10px; margin-bottom: 14px; font-size: .84rem;
+    }
+    .breadcrumb-item {
+      color: var(--muted); cursor: pointer; padding: 3px 8px;
+      border-radius: 6px; transition: all .15s; font-weight: 600;
+    }
+    .breadcrumb-item:hover { color: var(--accent); background: rgba(0,229,204,0.08); }
+    .breadcrumb-item.active { color: var(--ink); cursor: default; }
+    .breadcrumb-item.active:hover { background: none; }
+    .breadcrumb-sep { color: var(--muted-2); font-size: .72rem; }
+
+    /* ═══════════════ TOOLBAR ═══════════════ */
+    .browser-toolbar {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap;
+    }
+    .browser-toolbar h3 { margin: 0; flex: 1; font-size: 1rem; color: var(--ink); }
+    .tool-btn {
+      padding: 7px 14px; border-radius: 9px; border: 1px solid var(--line);
+      background: var(--surface-2); color: var(--muted); font: inherit;
+      font-size: .8rem; font-weight: 700; cursor: pointer; transition: all .18s;
+      display: flex; align-items: center; gap: 5px; white-space: nowrap;
+    }
+    .tool-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,229,204,0.06); }
+    .tool-btn.gold:hover { border-color: var(--gold); color: var(--gold); background: rgba(255,215,0,0.05); }
+
+    /* ═══════════════ FOLDER GRID ═══════════════ */
+    .folder-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px; margin-bottom: 18px;
+    }
+    .folder-card {
+      background: var(--surface); border: 1.5px solid var(--line);
+      border-radius: 12px; padding: 14px 12px; cursor: pointer;
+      transition: all .2s; position: relative; overflow: hidden;
+    }
+    .folder-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: var(--gold-gradient); opacity: 0; transition: opacity .22s;
+    }
+    .folder-card:hover { border-color: var(--gold-dim); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,215,0,0.1); }
+    .folder-card:hover::before { opacity: 1; }
+    .fc-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .fc-icon { font-size: 1.5rem; flex-shrink: 0; }
+    .fc-name { font-weight: 700; font-size: .86rem; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fc-actions { display: flex; gap: 5px; }
+    .fc-btn {
+      flex: 1; padding: 4px 8px; border-radius: 6px; border: none;
+      font: inherit; font-size: .72rem; font-weight: 700; cursor: pointer; transition: all .15s; text-align: center;
+    }
+    .fc-btn-open { background: rgba(0,229,204,0.08); border: 1px solid rgba(0,229,204,0.15); color: var(--accent); }
+    .fc-btn-open:hover { background: rgba(0,229,204,0.16); }
+    .fc-btn-del { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.18); color: #f87171; }
+    .fc-btn-del:hover { background: rgba(239,68,68,0.18); }
+
+    /* ═══════════════ FILE TABLE ═══════════════ */
+    .file-table { width: 100%; border-collapse: collapse; }
+    .file-table th {
+      text-align: left; font-size: .72rem; font-weight: 700;
+      color: var(--muted); text-transform: uppercase; letter-spacing: .05em;
+      padding: 8px 10px; border-bottom: 1px solid var(--line);
+    }
+    .file-table td { padding: 10px 10px; border-bottom: 1px solid rgba(0,229,204,0.06); font-size: .84rem; vertical-align: middle; }
+    .file-table tr:hover td { background: rgba(0,229,204,0.02); }
+    .file-name-cell { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+    .file-name-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+    .action-btn {
+      padding: 4px 10px; border-radius: 7px; border: none;
+      font: inherit; font-size: .74rem; font-weight: 700; cursor: pointer; transition: all .15s;
+    }
+    .btn-view { background: rgba(0,229,204,0.1); border: 1px solid rgba(0,229,204,0.2); color: var(--accent); }
+    .btn-view:hover { background: rgba(0,229,204,0.2); }
+    .btn-dl { background: rgba(255,215,0,0.1); border: 1px solid rgba(255,215,0,0.2); color: var(--gold); }
+    .btn-dl:hover { background: rgba(255,215,0,0.2); }
+    .btn-move { background: rgba(123,97,255,0.1); border: 1px solid rgba(123,97,255,0.2); color: var(--violet); }
+    .btn-move:hover { background: rgba(123,97,255,0.2); }
+    .btn-del { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.2); color: #f87171; }
+    .btn-del:hover { background: rgba(239,68,68,0.2); }
+
+    /* ═══════════════ UPLOAD ZONE ═══════════════ */
+    .upload-zone {
+      border: 2px dashed var(--line-hard); border-radius: 14px;
+      padding: 30px 20px; text-align: center; cursor: pointer;
+      position: relative; background: rgba(0,229,204,0.02); transition: all .25s;
+    }
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: var(--accent); background: rgba(0,229,204,0.06);
+      box-shadow: 0 0 28px rgba(0,229,204,0.1);
+    }
+    .upload-zone .upload-icon { font-size: 2rem; margin-bottom: 8px; }
+    .upload-zone h3 { margin: 0 0 4px; color: var(--ink); font-size: .95rem; }
+    .upload-zone p  { margin: 0; color: var(--muted); font-size: .8rem; }
+    /* The input is on top of the zone. Make sure it actually
+       receives taps on mobile by being a real clickable layer. */
+    .upload-zone input[type="file"] {
+      position: absolute; inset: 0; opacity: 0; cursor: pointer;
+      width: 100%; height: 100%; z-index: 2;
+    }
+    /* The icon / headings sit BELOW the input so the input
+       always wins the tap target. */
+    .upload-zone > .upload-icon,
+    .upload-zone > h3,
+    .upload-zone > p { position: relative; z-index: 1; pointer-events: none; }
+    .upload-progress { display: none; margin-top: 12px; }
+    .upload-progress-bar { width: 100%; height: 7px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+    .upload-progress-fill { height: 100%; width: 0%; background: var(--accent-gradient); border-radius: 999px; transition: width .35s ease; box-shadow: 0 0 10px rgba(0,229,204,0.5); }
+    .upload-progress-label { font-size: .76rem; color: var(--muted); margin-top: 5px; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+    .upload-cancel-btn {
+      margin-top: 8px; padding: 6px 12px; font-size: .76rem; font-weight: 700;
+      color: #fca5a5; background: rgba(239,68,68,0.08);
+      border: 1px solid rgba(239,68,68,0.25); border-radius: 8px;
+      cursor: pointer; transition: all .2s; font-family: inherit;
+    }
+    .upload-cancel-btn:hover { background: rgba(239,68,68,0.18); color: #fecaca; }
+    .upload-queue {
+      list-style: none; padding: 10px 12px; margin: 10px 0 0;
+      background: rgba(0,229,204,0.04); border: 1px solid rgba(0,229,204,0.18);
+      border-radius: 10px; max-height: 200px; overflow-y: auto; font-size: .8rem;
+    }
+    .upload-queue li {
+      display: flex; align-items: center; gap: 8px; padding: 5px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04); color: var(--muted);
+    }
+    .upload-queue li:last-child { border-bottom: none; }
+    .upload-queue .uq-icon { font-size: 1rem; flex-shrink: 0; }
+    .upload-queue .uq-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #1D1715; font-weight: 500; }
+    .upload-queue .uq-size { font-size: .7rem; color: var(--muted); flex-shrink: 0; }
+    .upload-queue .uq-state { font-size: .7rem; font-weight: 700; flex-shrink: 0; min-width: 70px; text-align: right; }
+    .upload-queue .uq-state.queued  { color: var(--muted); }
+    .upload-queue .uq-state.active  { color: var(--accent); }
+    .upload-queue .uq-state.done    { color: #4ade80; }
+    .upload-queue .uq-state.failed  { color: #f87171; }
+    .upload-queue .uq-state.skipped { color: #fbbf24; }
+    .upload-chunk-info { font-size: .74rem; color: var(--accent); margin-top: 4px; font-weight: 700; display: none; }
+    .status-msg { padding: 10px 14px; border-radius: 9px; font-size: .84rem; font-weight: 600; margin-top: 10px; display: none; }
+    .status-msg.success { background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.25); color: #4ade80; display: block; }
+    .status-msg.error   { background: rgba(239,68,68,0.1);  border: 1px solid rgba(239,68,68,0.25);  color: #f87171; display: block; }
+    /* chunked badge on file rows */
+    .chunk-badge { display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px; border-radius: 5px; font-size: .65rem; font-weight: 800; background: rgba(123,97,255,0.15); border: 1px solid rgba(123,97,255,0.3); color: var(--violet); margin-left: 4px; vertical-align: middle; white-space: nowrap; }
+    /* download overlay for chunked re-assembly */
+    .chunk-dl-overlay { position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.82);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px; }
+    .chunk-dl-box { background:var(--surface);border:1px solid var(--line-hard);border-radius:18px;padding:28px 32px;max-width:420px;width:100%;text-align:center; }
+    .chunk-dl-box h3 { margin:0 0 6px;font-size:1rem; }
+    .chunk-dl-box p  { margin:0 0 16px;color:var(--muted);font-size:.82rem; }
+    .chunk-dl-bar { width:100%;height:8px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin-bottom:8px; }
+    .chunk-dl-fill { height:100%;width:0%;background:var(--accent-gradient);border-radius:999px;box-shadow:0 0 12px rgba(0,229,204,0.5); }
+    .chunk-dl-pct { font-size:.8rem;color:var(--accent);font-weight:700; }
+
+    /* ═════════════ BOARD SELECTOR ═════════════ */
+    .board-pills {
+      display: flex; gap: 14px; flex-wrap: wrap;
+    }
+    .board-pill {
+      flex: 1; min-width: 140px; max-width: 220px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 14px 18px; border-radius: 14px;
+      border: 2px solid var(--line); background: var(--surface-2);
+      cursor: pointer; transition: all .2s; color: var(--ink);
+    }
+    .board-pill:hover {
+      border-color: var(--accent); background: rgba(0,229,204,0.06);
+      box-shadow: 0 0 22px rgba(0,229,204,0.12);
+      transform: translateY(-2px);
+    }
+    .board-pill.active {
+      border-color: var(--accent); background: rgba(0,229,204,0.1);
+      box-shadow: 0 0 28px rgba(0,229,204,0.18);
+    }
+    .board-pill.cbse-active {
+      border-color: var(--violet); background: rgba(123,97,255,0.1);
+      box-shadow: 0 0 28px rgba(123,97,255,0.18);
+    }
+    .board-pill-name { font-size: .92rem; font-weight: 800; }
+    .board-pill-sub  { font-size: .72rem; color: var(--muted); font-weight: 600; }
+
+    /* active board indicator in browser toolbar */
+    .board-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 10px; border-radius: 7px;
+      font-size: .74rem; font-weight: 800; letter-spacing: .03em;
+    }
+    .board-badge.sb { background: rgba(0,229,204,0.12); border: 1px solid rgba(0,229,204,0.3); color: var(--accent); }
+    .board-badge.cb { background: rgba(123,97,255,0.12); border: 1px solid rgba(123,97,255,0.3); color: var(--violet); }
+    .dots-btn {
+      width: 34px; height: 34px; border-radius: 9px;
+      border: 1px solid var(--line); background: var(--surface-2);
+      color: var(--muted); cursor: pointer; font-size: 1.1rem; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .18s; letter-spacing: .05em; line-height: 1;
+    }
+    .dots-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,229,204,0.08); box-shadow: 0 0 14px rgba(0,229,204,0.15); }
+    .action-menu {
+      position: fixed; z-index: 11000;
+      background: var(--surface); border: 1px solid var(--line-hard);
+      border-radius: 13px; padding: 6px;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.04);
+      min-width: 175px;
+      animation: menuIn .15s cubic-bezier(.34,1.56,.64,1);
+    }
+    @keyframes menuIn { from { opacity:0; transform: scale(.88) translateY(-6px); } to { opacity:1; transform: scale(1) translateY(0); } }
+    .menu-item {
+      display: flex; align-items: center; gap: 10px;
+      width: 100%; padding: 9px 12px; border: none; border-radius: 8px;
+      background: transparent; cursor: pointer; font: inherit;
+      font-size: .84rem; font-weight: 600; color: var(--ink);
+      transition: background .13s, color .13s; text-align: left; white-space: nowrap;
+    }
+    .menu-item:hover { background: rgba(0,229,204,0.08); color: var(--accent); }
+    .menu-item.danger { color: #f87171; }
+    .menu-item.danger:hover { background: rgba(239,68,68,0.1); color: #f87171; }
+    .menu-item.disabled { opacity: .38; cursor: not-allowed; }
+    .menu-item.disabled:hover { background: transparent; color: var(--ink); }
+    .menu-sep { height: 1px; background: var(--line); margin: 4px 0; }
+    .menu-icon { font-size: 1rem; flex-shrink: 0; width: 18px; text-align: center; }
+
+    /* ═══════════════ STAT CARDS (clickable) ═══════════════ */
+    .cmd-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 20px; }
+    .cmd-stat  {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px;
+      text-align: center; transition: all .22s; cursor: pointer; position: relative; overflow: hidden;
+    }
+    .cmd-stat::after {
+      content: 'View All ›'; position: absolute; bottom: 8px; right: 10px;
+      font-size: .68rem; color: var(--accent); opacity: 0; transition: opacity .2s; font-weight: 700;
+    }
+    .cmd-stat:hover { border-color: var(--accent); box-shadow: 0 0 28px rgba(0,229,204,0.12); transform: translateY(-2px); }
+    .cmd-stat:hover::after { opacity: 1; }
+    .cmd-stat-num { font-size: 1.9rem; font-weight: 800; font-family: 'Outfit', sans-serif; background: linear-gradient(135deg, var(--accent), #fff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .cmd-stat-label { font-size: .74rem; color: var(--muted); margin-top: 3px; }
+
+    /* ═══════════════ ALL-FILES DRAWER ═══════════════ */
+    .af-overlay {
+      position: fixed; inset: 0; z-index: 8500;
+      background: rgba(0,0,0,0.72); backdrop-filter: blur(8px);
+      opacity: 0; pointer-events: none; transition: opacity .28s;
+    }
+    .af-overlay.open { opacity: 1; pointer-events: all; }
+    .af-drawer {
+      position: fixed; top: 0; right: 0; bottom: 0; z-index: 8600;
+      width: min(720px, 100vw); background: var(--surface);
+      border-left: 1px solid var(--line-hard);
+      box-shadow: -20px 0 80px rgba(0,0,0,0.7);
+      display: flex; flex-direction: column;
+      transform: translateX(100%); transition: transform .3s cubic-bezier(.4,0,.2,1);
+    }
+    .af-drawer.open { transform: translateX(0); }
+    .af-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 22px; border-bottom: 1px solid var(--line); flex-shrink: 0;
+      background: linear-gradient(135deg, rgba(0,229,204,0.06), transparent);
+    }
+    .af-header h2 { margin: 0; font-size: 1.1rem; }
+    .af-close {
+      background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.25);
+      color: #f87171; border-radius: 8px; padding: 6px 14px;
+      cursor: pointer; font: inherit; font-weight: 700; transition: all .15s;
+    }
+    .af-close:hover { background: rgba(239,68,68,0.22); }
+    .af-filters {
+      padding: 14px 22px 10px; border-bottom: 1px solid var(--line); flex-shrink: 0;
+    }
+    .af-search {
+      width: 100%; background: var(--surface-2); border: 1px solid var(--line);
+      border-radius: 10px; padding: 9px 14px 9px 38px; color: var(--ink);
+      font: inherit; font-size: .88rem; outline: none;
+      transition: border-color .2s; box-sizing: border-box; margin-bottom: 10px;
+    }
+    .af-search:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,229,204,0.1); }
+    .af-search-wrap { position: relative; }
+    .af-search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+    .af-chips { display: flex; gap: 7px; flex-wrap: wrap; }
+    .af-chip {
+      padding: 4px 13px; border-radius: 999px; border: 1px solid var(--line);
+      background: var(--surface-2); color: var(--muted); font-size: .76rem;
+      font-weight: 700; cursor: pointer; transition: all .18s; white-space: nowrap;
+    }
+    .af-chip.active { border-color: var(--accent); background: rgba(0,229,204,0.1); color: var(--accent); }
+    .af-chip.gold.active { border-color: var(--gold); background: rgba(255,215,0,0.08); color: var(--gold); }
+    .af-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .af-chip.gold:hover { border-color: var(--gold); color: var(--gold); }
+    .af-body { flex: 1; overflow-y: auto; padding: 16px 22px; }
+    .af-body::-webkit-scrollbar { width: 4px; }
+    .af-body::-webkit-scrollbar-thumb { background: var(--line-hard); border-radius: 4px; }
+    .af-summary {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px; flex-wrap: wrap; gap: 8px;
+    }
+    .af-count { font-size: .82rem; color: var(--muted); font-weight: 600; }
+
+    /* ── All-files table (fixed layout, no overflow) ── */
+    .af-table {
+      width: 100%; border-collapse: collapse;
+      table-layout: fixed;   /* KEY: respect column widths */
+      font-size: .82rem;
+    }
+    .af-table th {
+      text-align: left; font-size: .68rem; font-weight: 700;
+      color: var(--muted); text-transform: uppercase; letter-spacing: .05em;
+      padding: 8px 8px 8px 0; border-bottom: 1px solid var(--line);
+      white-space: nowrap; overflow: hidden;
+    }
+    .af-table td {
+      padding: 9px 8px 9px 0;
+      border-bottom: 1px solid rgba(0,229,204,0.05);
+      vertical-align: middle;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .af-table tr:hover td { background: rgba(0,229,204,0.02); }
+    /* column widths: name 28%, location 28%, size 9%, date 12%, actions 23% */
+    .af-col-name     { width: 28%; }
+    .af-col-location { width: 29%; }
+    .af-col-size     { width: 9%;  }
+    .af-col-date     { width: 13%; }
+    .af-col-actions  { width: 21%; }
+    .af-fname-cell { display: flex; align-items: center; gap: 6px; overflow: hidden; }
+    .af-fname-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+
+    /* ═══════════════ PATH BANNER ═══════════════ */
+    .path-banner {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      background: rgba(0,229,204,0.05); border: 1px solid rgba(0,229,204,0.12);
+      border-radius: 9px; padding: 9px 14px; font-size: .82rem;
+      color: var(--muted); margin-bottom: 14px;
+    }
+    .path-banner .path-text { color: var(--accent); font-weight: 700; }
+
+    /* ═══════════════ MODALS ═══════════════ */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 9000;
+      background: rgba(0,0,0,0.78); backdrop-filter: blur(8px);
+      align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-overlay.show { display: flex; animation: mIn .22s ease; }
+    @keyframes mIn { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
+    .modal-box {
+      background: var(--surface); border: 1px solid var(--line-hard);
+      border-radius: 20px; padding: 28px; max-width: 480px;
+      width: 100%; box-shadow: 0 40px 80px rgba(0,0,0,0.85);
+    }
+    .modal-box h3 { margin: 0 0 8px; font-size: 1.05rem; }
+    .modal-box p  { margin: 0 0 16px; color: var(--muted); font-size: .84rem; }
+    .modal-input {
+      width: 100%; background: var(--surface-2); border: 1px solid var(--line);
+      border-radius: 10px; padding: 10px 14px; color: var(--ink);
+      font: inherit; font-size: .88rem; outline: none; transition: border-color .2s; box-sizing: border-box;
+    }
+    .modal-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,229,204,0.1); }
+    .modal-actions { display: flex; gap: 8px; margin-top: 16px; }
+
+    /* ═══════════════ MOVE FILE MODAL ═══════════════ */
+    .move-dest-display {
+      background: var(--surface-2); border: 1px solid var(--line);
+      border-radius: 10px; padding: 10px 14px; margin-bottom: 14px;
+      font-size: .84rem; color: var(--muted); min-height: 40px;
+    }
+    .move-dest-display .dest-path { color: var(--accent); font-weight: 700; font-size: .9rem; }
+    .move-folder-list {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      max-height: 200px; overflow-y: auto; margin-bottom: 12px;
+    }
+    .move-folder-list::-webkit-scrollbar { width: 4px; }
+    .move-folder-list::-webkit-scrollbar-thumb { background: var(--line-hard); border-radius: 4px; }
+    .move-folder-btn {
+      background: var(--surface-2); border: 1px solid var(--line);
+      border-radius: 8px; padding: 8px 10px; cursor: pointer;
+      font: inherit; font-size: .78rem; font-weight: 600; color: var(--muted);
+      text-align: left; transition: all .15s; display: flex; align-items: center; gap: 6px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .move-folder-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,229,204,0.06); }
+    .move-folder-btn.selected { border-color: var(--accent); background: rgba(0,229,204,0.1); color: var(--accent); }
+    .move-nav-btn {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--surface-2); border: 1px solid var(--line);
+      border-radius: 8px; padding: 7px 12px; cursor: pointer; font: inherit;
+      font-size: .78rem; font-weight: 700; color: var(--muted); transition: all .15s; margin-bottom: 8px;
+    }
+    .move-nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ═══════════════ DIVIDER ═══════════════ */
+    .section-divider {
+      display: flex; align-items: center; gap: 10px;
+      margin: 16px 0 14px; color: var(--muted); font-size: .76rem;
+      text-transform: uppercase; letter-spacing: .06em; font-weight: 700;
+    }
+    .section-divider::before, .section-divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+    /* ═══════════════ STATES ═══════════════ */
+    .file-loading { text-align: center; padding: 36px; color: var(--muted); }
+    .file-spinner { display: inline-block; width: 28px; height: 28px; border-radius: 50%; border: 3px solid rgba(0,229,204,0.15); border-top-color: var(--accent); animation: spin .7s linear infinite; margin-bottom: 8px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .empty-state { text-align: center; padding: 36px 20px; color: var(--muted); }
+    .empty-state .es-icon { font-size: 2.4rem; margin-bottom: 10px; }
+    .empty-state h3 { color: var(--ink); margin: 0 0 5px; }
+    .empty-state p { margin: 0; font-size: .84rem; }
+    .no-sel-msg { text-align: center; padding: 24px; color: var(--muted); }
+    .no-sel-msg .ns-icon { font-size: 2rem; margin-bottom: 8px; }
+
+    /* ═══════════════ RESPONSIVE ═══════════════ */
+    @media (max-width: 760px) {
+      .selector-grid.classes { grid-template-columns: repeat(4, 1fr); }
+      .exam-group-grid { grid-template-columns: repeat(3, 1fr); }
+      .cmd-stats { grid-template-columns: 1fr 1fr; }
+      .file-table th:nth-child(3), .file-table td:nth-child(3) { display: none; }
+    }
+    @media (max-width: 480px) {
+      .mode-tabs .mode-tab { font-size: .82rem; }
+      .selector-grid.classes { grid-template-columns: repeat(4, 1fr); }
+      .exam-group-grid { grid-template-columns: repeat(2, 1fr); }
+      .move-folder-list { grid-template-columns: 1fr; }
+    }
+  </style>
+  <link rel="stylesheet" href="assets/css/theme-academic.css?v=3" />
+</head>
+<body>
+  <div class="orb one"></div><div class="orb two"></div><div class="orb three"></div>
+  <header class="topbar">
+    <div class="container nav">
+      <a class="brand" href="index.html">
+        <img src="assets/images/logo.jpg" alt="Dr.AIMSS Logo" class="brand-logo" />
+        <span>Dr.AIMSS EDUCATIONAL ACADEMY</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="#" data-logout id="navLogout">Logout</a>
+      </nav>
+      <div class="nav-tools">
+        <span data-auth-email style="font-size:.82rem;color:var(--muted);"></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="portal-shell">
+    <div class="portal-side-overlay" id="sidebarOverlay"></div>
+    <aside class="portal-side" id="portalSidebar">
+      <div class="sidebar-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:36px;height:36px;background:var(--gold-gradient);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#000;font-weight:bold;">DA</div>
+          <span style="font-size:1.1rem;font-weight:800;font-family:'Outfit',sans-serif;">Dr.AIMSS</span>
+        </div>
+        <button id="sidebarCloseBtn" class="btn btn-soft" style="padding:4px 8px;border:none;display:none;">
+          <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="portal-title">MAIN</div>
+      <a class="portal-link active" href="command-center.html">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Command Center
+      </a>
+      <div class="portal-title">CONTENT STUDIO</div>
+      <a class="portal-link" href="ai-pdf-generator.html">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        AI PDF Generator
+      </a>
+
+      <!-- ── EXTRA ACTIVITY ── -->
+      <div class="portal-title">EXTRA ACTIVITY</div>
+
+      <!-- Programming accordion trigger -->
+      <a class="portal-link" href="#" id="sideProgToggle"
+         onclick="event.preventDefault();toggleProgLangs()"
+         style="justify-content:space-between;">
+        <span style="display:flex;align-items:center;gap:8px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          Programming
+        </span>
+        <svg id="progChevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14" style="transition:transform .25s;flex-shrink:0;"><polyline points="6 9 12 15 18 9"/></svg>
+      </a>
+
+      <!-- Language sub-links (hidden by default) -->
+      <div id="progLangLinks" style="overflow:hidden;max-height:0;transition:max-height .3s ease;padding-left:10px;">
+        <a class="portal-link" href="programming.html?lang=Python" style="font-size:.82rem;padding:7px 12px;gap:8px;"><span>🐍</span> Python</a>
+        <a class="portal-link" href="programming.html?lang=C" style="font-size:.82rem;padding:7px 12px;gap:8px;"><span>⚙️</span> C</a>
+        <a class="portal-link" href="programming.html?lang=C%2B%2B" style="font-size:.82rem;padding:7px 12px;gap:8px;"><span>🔧</span> C++</a>
+        <a class="portal-link" href="programming.html?lang=Java" style="font-size:.82rem;padding:7px 12px;gap:8px;"><span>☕</span> Java</a>
+        <a class="portal-link" href="programming.html?lang=JavaScript" style="font-size:.82rem;padding:7px 12px;gap:8px;"><span>🌐</span> JavaScript</a>
+        <a class="portal-link" href="programming.html?lang=HTML" style="font-size:.82rem;padding:7px 12px;gap:8px;"><span>🧱</span> HTML</a>
+        <a class="portal-link" href="programming.html?lang=CSS" style="font-size:.82rem;padding:7px 12px;gap:8px;"><span>🎨</span> CSS</a>
+      </div>
+
+      <div class="portal-title">ASSESSMENT</div>
+      <a class="portal-link" href="#mcqManagerCard" onclick="document.getElementById('mcqManagerCard').scrollIntoView({behavior:'smooth'});return false;">
+        <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        MCQ Tests
+      </a>
+      <a class="portal-link" href="mcq-test.html" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 8 12 12 14 14"/></svg>
+        Student View
+      </a>
+      <a class="portal-link" href="teacher-progress.html">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Progress Tracker
+      </a>
+
+      <div class="portal-title">AI TOOLS</div>
+      <a class="portal-link" href="rag-upload.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        AI Knowledge Base
+      </a>
+    </aside>
+
+    <section class="portal-main">
+
+      <!-- Stat Cards (clickable → All Files drawer) -->
+      <div class="cmd-stats">
+        <div class="cmd-stat" id="statCardTotal" onclick="openAllFiles('all')" title="Click to view all files">
+          <div class="cmd-stat-num" id="statTotal">—</div>
+          <div class="cmd-stat-label">Total Files</div>
+        </div>
+        <div class="cmd-stat" id="statCardPdf" onclick="openAllFiles('pdf')" title="Click to view all PDFs">
+          <div class="cmd-stat-num" id="statPdf">—</div>
+          <div class="cmd-stat-label">PDFs</div>
+        </div>
+        <div class="cmd-stat" id="statCardOther" onclick="openAllFiles('other')" title="Click to view other files">
+          <div class="cmd-stat-num" id="statOther">—</div>
+          <div class="cmd-stat-label">Other Files</div>
+        </div>
+      </div>
+
+      <!-- ══════════════ MAIN CARD ══════════════ -->
+      <div class="glass card" style="padding:24px; margin-bottom:18px;">
+        <h2 style="margin:0 0 6px;">📂 Study Material Manager</h2>
+        <p style="color:var(--muted);margin:0 0 20px;font-size:.86rem;">
+          Upload materials by <strong style="color:var(--accent)">Class</strong> (6–12) or by <strong style="color:var(--gold)">Exam</strong> (NEET, JEE, NCERT…). Create unlimited folders &amp; subfolders inside each.
+        </p>
+
+        <!-- Mode Tabs -->
+        <div class="mode-tabs" id="modeTabs">
+          <button class="mode-tab active" id="tabClass" onclick="switchMode('class')">
+            <span class="tab-icon">🏫</span>By Class (6–12)
+          </button>
+          <button class="mode-tab" id="tabExam" onclick="switchMode('exam')">
+            <span class="tab-icon">📝</span>By Exam Category
+          </button>
+        </div>
+
+        <!-- CLASS SELECTOR -->
+        <div id="classSection">
+          <div class="selector-grid classes" id="classGrid"></div>
+          <div id="noClassMsg" class="no-sel-msg">
+            <div class="ns-icon">☝️</div>
+            <p style="font-size:.86rem;">Select a class above to manage its materials.</p>
+          </div>
+          <!-- BOARD SELECTOR — shown after a class is picked -->
+          <div id="boardSelector" style="display:none;margin-top:16px;">
+            <div style="font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:10px;">
+              Select Board for <span id="boardClassLabel" style="color:var(--accent);">Class</span>
+            </div>
+            <div class="board-pills">
+              <button class="board-pill" id="boardStatepill" onclick="selectBoard('stateboard')" data-board="stateboard">
+                <span style="font-size:1.3rem;">🏫</span>
+                <span class="board-pill-name">State Board</span>
+                <span class="board-pill-sub">TN, AP, KA…</span>
+              </button>
+              <button class="board-pill" id="boardCbsepill" onclick="selectBoard('cbse')" data-board="cbse">
+                <span style="font-size:1.3rem;">📘</span>
+                <span class="board-pill-name">CBSE</span>
+                <span class="board-pill-sub">Central Board</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- EXAM SELECTOR -->
+        <div id="examSection" style="display:none;">
+          <div class="exam-groups-wrap" id="examGrid"></div>
+          <div id="noExamMsg" class="no-sel-msg">
+            <div class="ns-icon">☝️</div>
+            <p style="font-size:.86rem;">Select an exam above to manage its materials.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════ FILE BROWSER ══════════════ -->
+      <div class="glass card" id="fileBrowserCard" style="padding:24px;margin-bottom:18px;display:none;">
+        <!-- Breadcrumb -->
+        <div class="breadcrumb" id="breadcrumb"></div>
+
+        <!-- Toolbar -->
+        <div class="browser-toolbar">
+          <h3 id="browserTitle">📁 Contents</h3>
+          <button class="tool-btn" onclick="openNewFolderModal()">➕ New Folder</button>
+          <button class="tool-btn" onclick="loadCurrentPath()">⟳ Refresh</button>
+        </div>
+
+        <!-- Loading -->
+        <div id="browserLoading" class="file-loading" style="display:none;">
+          <div class="file-spinner"></div><br>Loading…
+        </div>
+
+        <!-- Folder Grid -->
+        <div id="folderGrid" class="folder-grid"></div>
+
+        <!-- Divider -->
+        <div class="section-divider" id="filesDivider" style="display:none;">Files in this folder</div>
+
+        <!-- File Table -->
+        <div id="filesWrap" style="overflow-x:auto;display:none;">
+          <table class="file-table">
+            <thead>
+              <tr>
+                <th>File Name</th>
+                <th>Size</th>
+                <th>Uploaded</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="filesBody"></tbody>
+          </table>
+        </div>
+
+        <!-- Empty -->
+        <div id="browserEmpty" class="empty-state" style="display:none;">
+          <div class="es-icon">📭</div>
+          <h3>Folder is Empty</h3>
+          <p>Create a subfolder or upload files using the section below.</p>
+        </div>
+      </div>
+
+      <!-- ══════════════ UPLOAD SECTION ══════════════ -->
+      <div class="glass card" id="uploadCard" style="padding:24px;display:none;">
+        <h2 style="margin:0 0 6px;">📤 Upload File</h2>
+        <p style="color:var(--muted);margin:0 0 14px;font-size:.86rem;">
+          Files upload to the folder you're currently browsing.
+        </p>
+
+        <div class="path-banner">
+          <span>📍 Destination:</span>
+          <span class="path-text" id="uploadPathText">—</span>
+        </div>
+
+        <div class="upload-zone" id="uploadZone" role="button" tabindex="0" aria-label="Upload files">
+          <input type="file" id="fileInput" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.jpg,.jpeg,.png,.gif,.webp,.txt,.mp4,.mp3" />
+          <div class="upload-icon">☁️</div>
+          <h3>Drag &amp; Drop or Click to Upload</h3>
+          <p>PDF, Word, PPT, Excel, Images, Video, Audio · <strong style="color:var(--accent)">No size limit</strong> — large files auto-chunked ⚡</p>
+          <p style="margin-top:6px;font-size:.72rem;color:var(--accent);font-weight:600;">📚 Select or drop multiple files — they upload one-by-one automatically</p>
+          <p id="uploadZoneHint" style="margin-top:8px;font-size:.7rem;color:var(--muted);">Tap the box to open the file picker</p>
+        </div>
+        <div class="upload-progress" id="uploadProgress">
+          <div class="upload-progress-bar"><div class="upload-progress-fill" id="progressFill"></div></div>
+          <div class="upload-progress-label">
+            <span id="progressFile">Uploading…</span>
+            <span id="progressCount" style="font-weight:700;color:var(--accent);"></span>
+            <span id="progressPct">0%</span>
+          </div>
+          <div class="upload-chunk-info" id="chunkInfo"></div>
+          <button type="button" id="cancelQueueBtn" class="upload-cancel-btn" style="display:none;">✕ Cancel remaining</button>
+        </div>
+        <ul class="upload-queue" id="uploadQueue" style="display:none;"></ul>
+        <div class="status-msg" id="uploadStatus"></div>
+
+        <!-- ── Auto-index for AI toggle ── -->
+        <div id="autoIndexBar" style="margin-top:14px;padding:12px 16px;border-radius:10px;background:rgba(0,229,204,0.04);border:1px solid rgba(0,229,204,0.15);display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <label style="display:flex;align-items:center;gap:9px;cursor:pointer;flex:1;min-width:200px;">
+            <div style="position:relative;width:40px;height:22px;flex-shrink:0;">
+              <input type="checkbox" id="autoIndexToggle" checked style="opacity:0;position:absolute;width:100%;height:100%;cursor:pointer;margin:0;z-index:2;" />
+              <div id="autoIndexTrack" style="position:absolute;inset:0;border-radius:999px;background:var(--accent);transition:background .2s;"></div>
+              <div id="autoIndexThumb" style="position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#000;transition:transform .2s;transform:translateX(18px);"></div>
+            </div>
+            <div>
+              <div style="font-weight:700;font-size:.86rem;">🧠 Auto-index for AI Assistant</div>
+              <div style="font-size:.73rem;color:var(--muted);">PDF &amp; Image files will be OCR-scanned and added to the AI Knowledge Base</div>
+            </div>
+          </label>
+          <!-- Auto-detected subject chip -->
+          <div id="autoIndexSubjectWrap" style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+            <div style="display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:rgba(0,229,204,0.1);border:1px solid rgba(0,229,204,0.3);">
+              <span style="font-size:.72rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;">🎯 Subject:</span>
+              <span id="autoSubjectLabel" style="font-size:.82rem;font-weight:700;color:var(--accent);">General</span>
+              <span style="color:var(--muted);font-size:.7rem;">·</span>
+              <button id="autoSubjectChangeBtn" onclick="toggleSubjectOverride()" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:.72rem;font-weight:600;padding:0;text-decoration:underline;">change</button>
+            </div>
+            <!-- Hidden override dropdown -->
+            <select id="autoIndexSubject" class="modal-input" style="display:none;font-size:.82rem;padding:6px 10px;min-width:140px;" onchange="applySubjectOverride()">
+              <option value="General">General</option>
+              <option value="Physics">Physics</option>
+              <option value="Chemistry">Chemistry</option>
+              <option value="Biology">Biology</option>
+              <option value="Botany">Botany</option>
+              <option value="Zoology">Zoology</option>
+              <option value="Maths">Mathematics</option>
+              <option value="Science">Science</option>
+              <option value="Social">Social Science</option>
+              <option value="English">English</option>
+              <option value="Computer">Computer Science</option>
+              <option value="Tamil">Tamil</option>
+              <option value="Hindi">Hindi</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- AI indexing progress (separate from drive upload) -->
+        <div id="aiIndexProgress" style="display:none;margin-top:10px;padding:10px 14px;border-radius:9px;background:rgba(0,229,204,0.05);border:1px solid rgba(0,229,204,0.15);">
+          <div style="display:flex;justify-content:space-between;font-size:.78rem;color:var(--accent);font-weight:600;margin-bottom:6px;">
+            <span id="aiIndexStatus">🧠 Indexing for AI…</span>
+            <span id="aiIndexPct">0%</span>
+          </div>
+          <div class="upload-progress-bar"><div class="upload-progress-fill" id="aiIndexFill" style="width:0%;background:linear-gradient(90deg,#C2185B,#1E3A5F);"></div></div>
+        </div>
+      </div>
+
+      <!-- ══════════════ AI KNOWLEDGE BASE (RAG) ══════════════ -->
+      <div class="glass card" id="ragCard" style="padding:24px;margin-top:18px;margin-bottom:18px;display:none;">
+        <!-- Gradient top border -->
+        <div style="position:absolute;top:0;left:0;right:0;height:3px;border-radius:20px 20px 0 0;background:linear-gradient(90deg,#C2185B,#1E3A5F);pointer-events:none;"></div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:6px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:36px;height:36px;border-radius:10px;background:rgba(194,24,91,0.08);border:1px solid rgba(194,24,91,0.22);display:flex;align-items:center;justify-content:center;font-size:1.3rem;">🧠</div>
+            <div>
+              <h2 style="margin:0;font-size:1.05rem;">AI Knowledge Base</h2>
+              <p style="margin:0;color:var(--muted);font-size:.76rem;">Index this material so the AI assistant can answer student questions from it</p>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="ragIndexedBadge" style="padding:4px 12px;border-radius:999px;background:rgba(194,24,91,0.08);border:1px solid rgba(194,24,91,0.22);color:#C2185B;font-size:.74rem;font-weight:700;">— docs indexed</span>
+            <a href="rag-upload.html" target="_blank" rel="noopener noreferrer" class="tool-btn" style="white-space:nowrap;">↗ Full RAG Manager</a>
+          </div>
+        </div>
+
+        <!-- Context Banner -->
+        <div style="background:rgba(0,229,204,0.04);border:1px solid rgba(0,229,204,0.12);border-radius:9px;padding:10px 14px;margin-bottom:16px;font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span>🎯 Indexing for:</span>
+          <span id="ragContextLabel" style="color:var(--accent);font-weight:700;">—</span>
+          <span style="margin-left:auto;font-size:.74rem;">Files indexed here power the <strong style="color:var(--accent)">📚 My Notes</strong> mode in the AI chatbot</span>
+        </div>
+
+        <!-- Two column layout -->
+        <div style="display:grid;grid-template-columns:1fr 320px;gap:20px;" class="rag-inner-grid">
+
+          <!-- LEFT: Upload zone -->
+          <div>
+            <div class="upload-zone" id="ragUploadZone" style="padding:20px;margin-bottom:14px;">
+              <input type="file" id="ragFileInput" accept=".pdf,.jpg,.jpeg,.png,.webp,.bmp,.tiff,.txt" />
+              <div class="upload-icon" style="font-size:1.6rem;">📂</div>
+              <h3 style="font-size:.9rem;">Drop PDF / Image / TXT for AI indexing</h3>
+              <p style="font-size:.76rem;">Separate from Google Drive upload — this teaches the AI your notes</p>
+            </div>
+
+            <!-- File preview row -->
+            <div id="ragFilePreview" style="display:none;padding:10px 14px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line);margin-bottom:12px;align-items:center;gap:10px;">
+              <span id="ragFpIcon" style="font-size:1.5rem;">📄</span>
+              <div style="flex:1;min-width:0;">
+                <div id="ragFpName" style="font-weight:700;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+                <div id="ragFpSize" style="font-size:.74rem;color:var(--muted);"></div>
+              </div>
+              <button id="ragFpRemove" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:1rem;padding:2px 6px;" title="Remove">✕</button>
+            </div>
+
+            <!-- Metadata fields (compact) -->
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+              <div>
+                <label style="font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:4px;">Subject *</label>
+                <select id="ragSubject" class="modal-input" style="width:100%;font-size:.84rem;padding:8px 10px;">
+                  <option value="">Select subject…</option>
+                  <option value="Physics">Physics</option>
+                  <option value="Chemistry">Chemistry</option>
+                  <option value="Biology">Biology</option>
+                  <option value="Botany">Botany</option>
+                  <option value="Zoology">Zoology</option>
+                  <option value="Maths">Mathematics</option>
+                  <option value="Science">Science</option>
+                  <option value="Social">Social Science</option>
+                  <option value="English">English</option>
+                  <option value="Computer">Computer Science</option>
+                  <option value="General">General Studies</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:4px;">Chapter / Topic</label>
+                <input type="text" id="ragChapter" class="modal-input" placeholder="e.g. Chapter 5: Newton's Laws" style="width:100%;font-size:.84rem;padding:8px 10px;" />
+              </div>
+            </div>
+
+            <!-- Progress bar -->
+            <div id="ragProgressWrap" style="display:none;margin-bottom:12px;">
+              <div style="display:flex;justify-content:space-between;font-size:.78rem;color:var(--accent);font-weight:600;margin-bottom:6px;">
+                <span id="ragProgressStatus">Processing…</span>
+                <span id="ragProgressPct">0%</span>
+              </div>
+              <div class="upload-progress-bar"><div class="upload-progress-fill" id="ragProgressFill" style="width:0%;"></div></div>
+            </div>
+
+            <!-- Action button -->
+            <button id="ragIndexBtn" disabled style="width:100%;padding:11px 18px;border:none;border-radius:10px;background:#C2185B;color:#FFFFFF;font:700 .88rem 'Outfit',sans-serif;cursor:pointer;opacity:.45;transition:all .25s;display:flex;align-items:center;justify-content:center;gap:8px;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Index for AI Assistant
+            </button>
+            <div id="ragIndexStatus" class="status-msg" style="margin-top:10px;"></div>
+          </div>
+
+          <!-- RIGHT: Indexed docs list -->
+          <div>
+            <div style="font-size:.74rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;">
+              <span>📚 Indexed Documents</span>
+              <button onclick="loadRagDocs()" style="background:none;border:none;cursor:pointer;color:var(--accent);font-size:.78rem;font-weight:700;">⟳ Refresh</button>
+            </div>
+            <div id="ragDocList" style="max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;">
+              <div style="text-align:center;padding:28px 10px;color:var(--muted);font-size:.84rem;">Select a class &amp; board above to see indexed docs</div>
+            </div>
+          </div>
+        </div>
+
+        <style>
+          @media(max-width:760px){ .rag-inner-grid { grid-template-columns:1fr !important; } }
+          #ragIndexBtn:not(:disabled) { opacity:1; }
+          #ragIndexBtn:not(:disabled):hover { transform:translateY(-2px); box-shadow:0 0 20px rgba(0,229,204,0.4); }
+        </style>
+      </div>
+
+      <!-- ══════════════ MCQ TESTS MANAGER ══════════════ -->
+      <div class="glass card" id="mcqManagerCard" style="padding:24px;margin-bottom:18px;">
+        <h2 style="margin:0 0 6px;">📊 MCQ Tests Manager</h2>
+        <p style="color:var(--muted);margin:0 0 20px;font-size:.86rem;">Create MCQ test banks using AI or upload your own files — publish them class-wise for students to take.</p>
+
+        <!-- Sub-tabs -->
+        <div class="mode-tabs" style="margin-bottom:20px;">
+          <button class="mode-tab active" id="mcqTabAI">
+            <span class="tab-icon">🤖</span>AI Generate
+          </button>
+          <button class="mode-tab" id="mcqTabFile">
+            <span class="tab-icon">📄</span>Upload File
+          </button>
+        </div>
+
+        <!-- ── AI Generate Panel ── -->
+        <div id="mcqPanelAI">
+          <form id="mcqAiForm">
+            <div style="display:grid;grid-template-columns:1fr 140px 100px 120px;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+              <div>
+                <label style="font-size:.74rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:5px;">Topic / Subject</label>
+                <input id="mcqAiTopic" class="modal-input" type="text" placeholder="e.g. NEET Biology – Cell Division" required style="width:100%;" />
+              </div>
+              <div>
+                <label style="font-size:.74rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:5px;">Class</label>
+                <select id="mcqAiClass" class="modal-input" required style="width:100%;">
+                  <option value="">Select…</option>
+                  <option value="6">Class 6</option>
+                  <option value="7">Class 7</option>
+                  <option value="8">Class 8</option>
+                  <option value="9">Class 9</option>
+                  <option value="10">Class 10</option>
+                  <option value="11">Class 11</option>
+                  <option value="12">Class 12</option>
+                  <option value="neet">NEET</option>
+                  <option value="jee">JEE</option>
+                  <option value="ncert">NCERT</option>
+                  <option value="nda">NDA</option>
+                  <option value="upsc">UPSC</option>
+                  <option value="tnpsc">TNPSC</option>
+                  <option value="cute">CUTE</option>
+                  <option value="programming">Programming</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:.74rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:5px;">Questions</label>
+                <input id="mcqAiCount" class="modal-input" type="number" min="5" max="50" value="10" style="width:100%;" />
+              </div>
+              <div>
+                <label style="font-size:.74rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:5px;">Difficulty</label>
+                <select id="mcqAiDiff" class="modal-input" style="width:100%;">
+                  <option value="easy">Easy</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="hard">Hard</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+              <button type="submit" id="mcqAiGenBtn" class="btn" style="padding:10px 24px;">🤖 Generate Questions</button>
+              <span id="mcqAiStatus" style="font-size:.84rem;"></span>
+            </div>
+          </form>
+        </div>
+
+        <!-- ── File Upload Panel ── -->
+        <div id="mcqPanelFile" style="display:none;">
+          <form id="mcqFileForm">
+            <div class="upload-zone" style="margin-bottom:14px;position:relative;">
+              <input type="file" id="mcqFileInput" accept=".pdf,.txt,.docx,.doc" style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;" />
+              <div class="upload-icon">📄</div>
+              <h3>Drop Your File Here or Click to Browse</h3>
+              <p>Supports <strong style="color:var(--accent)">.txt, .docx, .pdf</strong> — AI will read the content and auto-generate MCQs</p>
+              <p id="mcqFileNameDisplay" style="color:var(--accent);font-weight:700;margin-top:6px;"></p>
+            </div>
+            <div style="display:grid;grid-template-columns:160px 120px 1fr;gap:10px;margin-bottom:14px;align-items:end;">
+              <div>
+                <label style="font-size:.74rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:5px;">Target Class</label>
+                <select id="mcqFileClass" class="modal-input" required style="width:100%;">
+                  <option value="">Select…</option>
+                  <option value="6">Class 6</option>
+                  <option value="7">Class 7</option>
+                  <option value="8">Class 8</option>
+                  <option value="9">Class 9</option>
+                  <option value="10">Class 10</option>
+                  <option value="11">Class 11</option>
+                  <option value="12">Class 12</option>
+                  <option value="neet">NEET</option>
+                  <option value="jee">JEE</option>
+                  <option value="ncert">NCERT</option>
+                  <option value="nda">NDA</option>
+                  <option value="upsc">UPSC</option>
+                  <option value="tnpsc">TNPSC</option>
+                  <option value="cute">CUTE</option>
+                  <option value="programming">Programming</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:.74rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:5px;">Questions</label>
+                <input id="mcqFileCount" class="modal-input" type="number" min="5" max="50" value="10" style="width:100%;" />
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;">
+                <button type="submit" id="mcqFileUploadBtn" class="btn" style="padding:10px 24px;">📤 Extract &amp; Generate</button>
+                <span id="mcqFileStatusMsg" style="font-size:.84rem;"></span>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- ── Shared Preview Table ── -->
+        <div id="mcqPreviewWrap" style="display:none;margin-top:18px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+            <div>
+              <h3 style="margin:0 0 2px;font-size:.98rem;">📋 Preview Generated Questions</h3>
+              <span id="mcqPreviewCount" style="font-size:.8rem;color:var(--accent);font-weight:700;"></span>
+            </div>
+            <button id="mcqPublishBtn" class="btn" style="padding:10px 28px;background:linear-gradient(135deg,#4ade80,#16a34a);" disabled>✅ Publish to Class</button>
+          </div>
+          <div style="overflow-x:auto;max-height:320px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;">
+            <table class="file-table">
+              <thead><tr><th style="width:32px">#</th><th>Question</th><th>Options (green = correct)</th></tr></thead>
+              <tbody id="mcqPreviewBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ── Published Banks Manager ── -->
+        <div class="section-divider" style="margin-top:28px;margin-bottom:14px;">Published Test Banks</div>
+        <div id="mcqBankList"></div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ══════════ ALL-FILES DRAWER ══════════ -->
+  <div class="af-overlay" id="afOverlay" onclick="closeAllFiles()"></div>
+  <div class="af-drawer" id="afDrawer">
+    <div class="af-header">
+      <div>
+        <h2>📋 All Uploaded Files</h2>
+        <div style="font-size:.78rem;color:var(--muted);margin-top:2px;">Across all classes &amp; exam categories</div>
+      </div>
+      <button class="af-close" onclick="closeAllFiles()">✕ Close</button>
+    </div>
+
+    <!-- Filters -->
+    <div class="af-filters">
+      <div class="af-search-wrap">
+        <svg class="af-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="afSearch" class="af-search" type="text" placeholder="Search file names…" autocomplete="off" />
+      </div>
+
+      <!-- File type chips -->
+      <div style="font-size:.72rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;">File Type</div>
+      <div class="af-chips" id="afTypeChips" style="margin-bottom:10px;">
+        <span class="af-chip active" data-type="all">All Types</span>
+        <span class="af-chip" data-type="pdf">📄 PDF</span>
+        <span class="af-chip" data-type="doc">📝 Word</span>
+        <span class="af-chip" data-type="ppt">📊 Slides</span>
+        <span class="af-chip" data-type="xls">📈 Excel</span>
+        <span class="af-chip" data-type="img">🖼️ Images</span>
+        <span class="af-chip" data-type="other">📁 Other</span>
+      </div>
+
+      <!-- Category chips -->
+      <div style="font-size:.72rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;">Category</div>
+      <div class="af-chips" id="afCatChips">
+        <span class="af-chip active" data-cat="all">All Categories</span>
+        <!-- class chips built by JS -->
+        <!-- exam chips built by JS -->
+      </div>
+    </div>
+
+    <!-- Body -->
+    <div class="af-body">
+      <!-- Loading -->
+      <div id="afLoading" class="file-loading">
+        <div class="file-spinner"></div><br>Loading all files…
+      </div>
+
+      <!-- Summary row -->
+      <div class="af-summary" id="afSummary" style="display:none;">
+        <span class="af-count" id="afCount">0 files</span>
+        <button class="tool-btn" onclick="reloadAllFiles()">⟳ Refresh</button>
+      </div>
+
+      <!-- Table -->
+      <div id="afTableWrap" style="overflow-x:auto;display:none;">
+        <table class="af-table">
+          <colgroup>
+            <col class="af-col-name" />
+            <col class="af-col-location" />
+            <col class="af-col-size" />
+            <col class="af-col-date" />
+            <col class="af-col-actions" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th>File Name</th>
+              <th>Location</th>
+              <th>Size</th>
+              <th>Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="afTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Empty -->
+      <div id="afEmpty" class="empty-state" style="display:none;">
+        <div class="es-icon">🔍</div>
+        <h3>No files match</h3>
+        <p>Try changing the filters or search term.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ MODAL: NEW FOLDER ══════════ -->
+  <div id="newFolderModal" class="modal-overlay">
+    <div class="modal-box">
+      <h3>📁 Create New Folder</h3>
+      <p id="newFolderDesc">Enter a folder name.</p>
+      <input type="text" id="newFolderName" class="modal-input" placeholder="e.g. Mathematics, Chapter 1, Topic Notes…" maxlength="80" />
+      <div class="modal-actions">
+        <button class="btn btn-soft" style="flex:1;" onclick="closeNewFolderModal()">Cancel</button>
+        <button class="btn" style="flex:1;" id="createFolderBtn" onclick="doCreateFolder()">✔ Create</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ MODAL: DELETE CONFIRM ══════════ -->
+  <div id="deleteModal" class="modal-overlay">
+    <div class="modal-box" style="border-color:rgba(239,68,68,0.3);">
+      <h3 style="color:#f87171;">🗑️ Confirm Delete</h3>
+      <p id="deleteItemName" style="color:var(--muted);">This cannot be undone.</p>
+      <div class="modal-actions">
+        <button class="btn btn-soft" style="flex:1;" onclick="closeDeleteModal()">Cancel</button>
+        <button id="confirmDeleteBtn" class="btn" style="flex:1;background:rgba(239,68,68,0.2);border:1px solid rgba(239,68,68,0.4);color:#f87171;">🗑 Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ MODAL: MOVE FILE ══════════ -->
+  <div id="moveModal" class="modal-overlay">
+    <div class="modal-box" style="max-width:520px;">
+      <h3>📦 Move File</h3>
+      <p id="moveFileName" style="color:var(--muted); font-size:.84rem;"></p>
+
+      <!-- Destination display -->
+      <div style="font-size:.76rem;color:var(--muted);margin-bottom:6px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;">Destination Folder</div>
+      <div class="move-dest-display">
+        <span class="dest-path" id="moveDestPath">—</span>
+      </div>
+
+      <!-- Navigate up -->
+      <button class="move-nav-btn" id="moveNavUp" onclick="moveNavUp()">⬆ Go Up</button>
+
+      <!-- Folder picker list -->
+      <div style="font-size:.76rem;color:var(--muted);margin-bottom:6px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;">Subfolders Here</div>
+      <div class="move-folder-list" id="moveFolderList">
+        <div style="color:var(--muted-2);font-size:.8rem;grid-column:1/-1;">Loading…</div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-soft" style="flex:1;" onclick="closeMoveModal()">Cancel</button>
+        <button class="btn" style="flex:1;background:rgba(123,97,255,0.2);border:1px solid rgba(123,97,255,0.4);color:var(--violet);" onclick="doMoveFile()">📦 Move Here</button>
+      </div>
+    </div>
+  </div>
+
+
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="assets/js/supabase-auth.js?v=2"></script>
+  <script src="assets/js/drive.js?v=4"></script>
+  <script src="assets/js/rag-engine.js"></script>
+  <script src="assets/js/main.js?v=5"></script>
+  <script>
+    DrAuth.guardPage('teacher');
+
+    /* ── MCQ file name display ── */
+    document.getElementById('mcqFileInput')?.addEventListener('change', function() {
+      const disp = document.getElementById('mcqFileNameDisplay');
+      if (disp) disp.textContent = this.files[0] ? `📎 ${this.files[0].name}` : '';
+    });
+
+    /* ═══════════════════════════════════════════════════════════
+       🧠 RAG AI KNOWLEDGE BASE — Embedded in Command Center
+       Teachers can now index files for the AI assistant directly
+       from the same page they manage study materials.
+    ═══════════════════════════════════════════════════════════ */
+    (function initRAGPanel() {
+      let ragSelectedFile = null;
+
+      const ragZone       = document.getElementById('ragUploadZone');
+      const ragFileInput  = document.getElementById('ragFileInput');
+      const ragPreview    = document.getElementById('ragFilePreview');
+      const ragFpIcon     = document.getElementById('ragFpIcon');
+      const ragFpName     = document.getElementById('ragFpName');
+      const ragFpSize     = document.getElementById('ragFpSize');
+      const ragFpRemove   = document.getElementById('ragFpRemove');
+      const ragProgWrap   = document.getElementById('ragProgressWrap');
+      const ragProgFill   = document.getElementById('ragProgressFill');
+      const ragProgStatus = document.getElementById('ragProgressStatus');
+      const ragProgPct    = document.getElementById('ragProgressPct');
+      const ragIndexBtn   = document.getElementById('ragIndexBtn');
+      const ragStatus     = document.getElementById('ragIndexStatus');
+      const ragDocList    = document.getElementById('ragDocList');
+      const ragBadge      = document.getElementById('ragIndexedBadge');
+      const ragCtxLabel   = document.getElementById('ragContextLabel');
+
+      if (!ragZone) return; // card not in DOM yet — skip
+
+      /* ── File icon helper ── */
+      function ragIcon(file) {
+        if (!file) return '📄';
+        if (file.type === 'application/pdf') return '📕';
+        if (file.type.startsWith('image/')) return '🖼️';
+        return '📝';
+      }
+      function ragFmtSize(b) {
+        if (b < 1024) return b + ' B';
+        if (b < 1048576) return (b/1024).toFixed(1) + ' KB';
+        return (b/1048576).toFixed(2) + ' MB';
+      }
+
+      /* ── File selection (with security validation) ── */
+      function handleRagFile(file) {
+        if (!file) return;
+
+        // ── Security: validate file type before processing ──
+        if (window.DrAuth?.validateFile) {
+          const check = DrAuth.validateFile(file);
+          if (!check.ok) {
+            if (ragStatus) {
+              ragStatus.textContent = '🚫 ' + check.error;
+              ragStatus.className = 'status-msg error';
+            }
+            ragSelectedFile = null;
+            return;
+          }
+        }
+
+        ragSelectedFile = file;
+        ragFpIcon.textContent = ragIcon(file);
+        ragFpName.textContent = file.name;
+        ragFpSize.textContent = ragFmtSize(file.size) + ' · ' + (file.type || 'unknown');
+        ragPreview.style.display = 'flex';
+        ragIndexBtn.disabled = false;
+        ragStatus.className = 'status-msg';
+      }
+
+      ragFileInput.addEventListener('change', () => {
+        if (ragFileInput.files[0]) handleRagFile(ragFileInput.files[0]);
+      });
+      ragZone.addEventListener('dragover', e => { e.preventDefault(); ragZone.classList.add('dragover'); });
+      ragZone.addEventListener('dragleave', () => ragZone.classList.remove('dragover'));
+      ragZone.addEventListener('drop', e => {
+        e.preventDefault(); ragZone.classList.remove('dragover');
+        if (e.dataTransfer.files[0]) handleRagFile(e.dataTransfer.files[0]);
+      });
+
+      /* ── Remove file ── */
+      ragFpRemove.addEventListener('click', () => {
+        ragSelectedFile = null;
+        ragFileInput.value = '';
+        ragPreview.style.display = 'none';
+        ragIndexBtn.disabled = true;
+        ragProgWrap.style.display = 'none';
+        ragStatus.className = 'status-msg';
+      });
+
+      /* ── Progress helper ── */
+      function ragSetProgress(pct, status) {
+        ragProgWrap.style.display = 'block';
+        ragProgFill.style.width = pct + '%';
+        ragProgStatus.textContent = status;
+        ragProgPct.textContent = Math.round(pct) + '%';
+      }
+
+      /* ── Index button ── */
+      ragIndexBtn.addEventListener('click', async () => {
+        if (!ragSelectedFile) return;
+        if (!window.RAGEngine) {
+          ragStatus.className = 'status-msg error';
+          ragStatus.textContent = '❌ RAG engine not loaded. Refresh the page.';
+          return;
+        }
+
+        // Build context from current selection
+        const classLevel   = (mode === 'class') ? String(selectedId || '') : '';
+        const examCategory = (mode === 'exam')  ? (String(selectedId || '')).toUpperCase()
+                           : (selectedBoard === 'cbse') ? 'CBSE'
+                           : (selectedBoard === 'stateboard') ? 'Stateboard'
+                           : '';
+        const subject   = document.getElementById('ragSubject')?.value || '';
+        const chapter   = document.getElementById('ragChapter')?.value.trim() || '';
+        const titleBase = ragSelectedFile.name.replace(/\.[^.]+$/, '').replace(/[-_]/g, ' ');
+
+        if (!subject) {
+          ragStatus.className = 'status-msg error';
+          ragStatus.textContent = '⚠️ Please select a subject before indexing.';
+          return;
+        }
+
+        ragIndexBtn.disabled = true;
+        ragStatus.className = 'status-msg';
+        ragProgWrap.style.display = 'block';
+
+        const teacherEmail  = window.DrAuth?.getUser()?.email || 'unknown';
+        const institutionId = window.DrAuth?.getInstitutionId() || '';
+
+        const meta = {
+          title:          titleBase,
+          class_level:    classLevel,
+          subject:        subject,
+          exam_category:  examCategory || 'General',
+          chapter:        chapter,
+          uploaded_by:    teacherEmail,
+          institution_id: institutionId
+        };
+
+        try {
+          const result = await window.RAGEngine.processAndSaveFile(
+            ragSelectedFile,
+            meta,
+            (pct, status) => ragSetProgress(pct, status)
+          );
+          ragProgWrap.style.display = 'none';
+          if (result.success) {
+            ragStatus.className = 'status-msg success';
+            ragStatus.innerHTML = `✅ <strong>${result.chunks} chunks</strong> indexed! (~${(result.words||0).toLocaleString()} words). The AI assistant can now answer questions from this material.`;
+            ragFpRemove.click();
+            document.getElementById('ragSubject').value = '';
+            document.getElementById('ragChapter').value = '';
+            await loadRagDocs();
+          } else {
+            ragStatus.className = 'status-msg error';
+            ragStatus.textContent = '❌ ' + (result.error || 'Indexing failed.');
+          }
+        } catch(err) {
+          ragProgWrap.style.display = 'none';
+          ragStatus.className = 'status-msg error';
+          ragStatus.textContent = '❌ ' + err.message;
+        } finally {
+          ragIndexBtn.disabled = false;
+        }
+      });
+
+      /* ── Expose loadRagDocs globally so the Refresh button works ── */
+      window.loadRagDocs = async function() {
+        if (!window.RAGEngine) return;
+        const classLevel   = (mode === 'class') ? String(selectedId || '') : '';
+        const examCategory = (mode === 'exam')  ? (String(selectedId || '')).toUpperCase()
+                           : (selectedBoard === 'cbse') ? 'CBSE'
+                           : (selectedBoard === 'stateboard') ? 'Stateboard'
+                           : '';
+        const institutionId = window.DrAuth?.getInstitutionId() || '';
+        const teacherEmail  = window.DrAuth?.getUser()?.email   || '';
+
+        const filters = { institution_id: institutionId };
+        if (classLevel)   filters.class_level   = classLevel;
+        if (examCategory) filters.exam_category = examCategory;
+
+        ragDocList.innerHTML = '<div style="text-align:center;padding:20px;color:var(--muted);font-size:.82rem;">Loading…</div>';
+
+        try {
+          const docs = await window.RAGEngine.getDocumentList(filters);
+          ragBadge.textContent = docs.length + ' doc' + (docs.length !== 1 ? 's' : '') + ' indexed';
+
+          if (!docs.length) {
+            ragDocList.innerHTML = '<div style="text-align:center;padding:28px 10px;color:var(--muted);font-size:.82rem;">📂 No files indexed yet for this selection.<br>Upload a file above to get started.</div>';
+            return;
+          }
+
+          window._ragDocsList = docs.map(doc => ({
+            source_name: doc.source_name,
+            uploaded_by: doc.uploaded_by,
+            class_level: doc.class_level,
+            subject:     doc.subject,
+            title:       doc.title
+          }));
+          ragDocList.innerHTML = docs.map((doc, idx) => {
+            const icon   = doc.file_type === 'pdf' ? '📕' : doc.file_type === 'image' ? '🖼️' : '📝';
+            const chunks = doc.total_chunks || 1;
+            const date   = doc.created_at ? new Date(doc.created_at).toLocaleDateString('en-IN',{day:'2-digit',month:'short'}) : '';
+            return `
+              <div style="padding:10px 12px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line);display:flex;align-items:flex-start;gap:10px;">
+                <span style="font-size:1.3rem;flex-shrink:0;">${icon}</span>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-weight:700;font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${escHtml(doc.title)}">${escHtml(doc.title)}</div>
+                  <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;">
+                    ${doc.subject ? `<span style="padding:1px 7px;border-radius:999px;font-size:.66rem;font-weight:700;background:rgba(30,58,95,.10);color:#162C49;border:1px solid rgba(30,58,95,.25);">${escHtml(doc.subject)}</span>` : ''}
+                    <span style="padding:1px 7px;border-radius:999px;font-size:.66rem;font-weight:700;background:rgba(30,58,95,.08);color:var(--accent);border:1px solid rgba(30,58,95,.2);">${Number(chunks)} chunk${chunks!==1?'s':''}</span>
+                    ${date ? `<span style="font-size:.65rem;color:var(--muted);align-self:center;">${escHtml(date)}</span>` : ''}
+                  </div>
+                </div>
+                <button type="button" class="rag-del-btn" data-idx="${idx}" style="background:rgba(194,24,91,.08);border:1px solid rgba(194,24,91,.25);color:#9B1148;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:.68rem;font-weight:700;white-space:nowrap;flex-shrink:0;">Delete</button>
+              </div>`;
+          }).join('');
+          ragDocList.querySelectorAll('.rag-del-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const meta = (window._ragDocsList || [])[Number(btn.dataset.idx)];
+              if (meta) window.deleteRagDoc(meta);
+            });
+          });
+        } catch(e) {
+          ragDocList.innerHTML = '<div style="color:#9B1148;font-size:.82rem;padding:10px;">⚠️ ' + escHtml(e.message) + '</div>';
+        }
+      };
+
+      /* ── Delete a RAG doc ── */
+      window.deleteRagDoc = async function(docMetaStr) {
+        let doc;
+        try { doc = (typeof docMetaStr === 'string') ? JSON.parse(docMetaStr) : docMetaStr; } catch(e) { return; }
+        if (!confirm(`Delete "${doc.title}" from the AI knowledge base?`)) return;
+        if (!window.RAGEngine) return;
+        const result = await window.RAGEngine.deleteDocument(doc);
+        if (result.success) {
+          await window.loadRagDocs();
+        } else {
+          alert('Delete failed: ' + result.error);
+        }
+      };
+
+      /* ── Update RAG context label and card visibility ── */
+      window.updateRagContext = function() {
+        const ragCard = document.getElementById('ragCard');
+        if (!ragCard) return;
+
+        if (!selectedId) {
+          ragCard.style.display = 'none';
+          return;
+        }
+        ragCard.style.display = 'block';
+
+        // Build human-readable label
+        let label = '';
+        if (mode === 'class') {
+          label = `Class ${selectedId}`;
+          if (selectedBoard === 'stateboard') label += ' · State Board';
+          else if (selectedBoard === 'cbse')  label += ' · CBSE';
+        } else {
+          const ex = (typeof DrDrive !== 'undefined') ? DrDrive.EXAMS.find(e => e.id === selectedId) : null;
+          label = ex ? `${ex.icon} ${ex.label}` : selectedId.toUpperCase();
+        }
+        ragCtxLabel.textContent = label;
+        window.loadRagDocs();
+      };
+
+    })(); // end initRAGPanel
+
+    /* ═══════════════════════════════════════
+       STATE
+    ═══════════════════════════════════════ */
+    let mode          = 'class';   // 'class' | 'exam'
+    let selectedId    = null;      // class '6' or exam 'neet'
+    let selectedBoard = null;      // 'stateboard' | 'cbse' | null (only for class mode)
+    let currentPath   = '';        // e.g. 'class-6/stateboard/Math'
+    let pendingDelete = null;
+    let moveState     = { filePath: '', browsePath: '' };
+
+    /* ═══════════════════════════════════════
+       BUILD SELECTOR BUTTONS
+    ═══════════════════════════════════════ */
+    (function build() {
+      const cg = document.getElementById('classGrid');
+      DrDrive.CLASSES.forEach(cls => {
+        const b = document.createElement('button');
+        b.className = 'sel-btn';
+        b.id = `clsBtn-${cls}`;
+        b.innerHTML = `<span class="sel-icon">🏫</span><span>${cls}</span><span class="sel-label">Class</span>`;
+        b.onclick = () => selectItem('class', cls);
+        cg.appendChild(b);
+      });
+
+      const eg = document.getElementById('examGrid');
+      // Group exams by their 'group' property and render section headers
+      const groupOrder = [];
+      const groupMap = {};
+      DrDrive.EXAMS.forEach(ex => {
+        const g = ex.group || 'Other';
+        if (!groupMap[g]) { groupMap[g] = []; groupOrder.push(g); }
+        groupMap[g].push(ex);
+      });
+      groupOrder.forEach(gName => {
+        const groupDiv = document.createElement('div');
+        groupDiv.className = 'exam-group';
+        const label = document.createElement('div');
+        label.className = 'exam-group-label';
+        label.textContent = gName;
+        groupDiv.appendChild(label);
+        const grid = document.createElement('div');
+        grid.className = 'exam-group-grid';
+        groupMap[gName].forEach(ex => {
+          const b = document.createElement('button');
+          b.className = 'sel-btn exam-btn';
+          b.id = `examBtn-${ex.id}`;
+          b.innerHTML = `<span class="sel-icon">${ex.icon}</span><span>${ex.label}</span><span class="sel-label">Exam</span>`;
+          b.onclick = () => selectItem('exam', ex.id);
+          grid.appendChild(b);
+        });
+        groupDiv.appendChild(grid);
+        eg.appendChild(groupDiv);
+      });
+    })();
+
+    /* ═══════════════════════════════════════
+       SWITCH MODE (Class / Exam)
+    ═══════════════════════════════════════ */
+    function switchMode(m) {
+      mode = m;
+      document.getElementById('tabClass').classList.toggle('active', m === 'class');
+      document.getElementById('tabExam').classList.toggle('active', m === 'exam');
+      document.getElementById('classSection').style.display = m === 'class' ? 'block' : 'none';
+      document.getElementById('examSection').style.display  = m === 'exam'  ? 'block' : 'none';
+      // Deselect current
+      selectedId    = null;
+      selectedBoard = null;
+      currentPath   = '';
+      document.getElementById('boardSelector').style.display   = 'none';
+      document.getElementById('fileBrowserCard').style.display = 'none';
+      document.getElementById('uploadCard').style.display      = 'none';
+      document.getElementById('ragCard').style.display         = 'none';
+      document.querySelectorAll('.sel-btn').forEach(b => b.classList.remove('active'));
+    }
+
+    /* ═══════════════════════════════════════
+       SELECT CLASS / EXAM
+    ═══════════════════════════════════════ */
+    function selectItem(itemMode, id) {
+      mode       = itemMode;
+      selectedId = id;
+
+      document.querySelectorAll('.sel-btn').forEach(b => b.classList.remove('active'));
+      const btnId = itemMode === 'class' ? `clsBtn-${id}` : `examBtn-${id}`;
+      document.getElementById(btnId)?.classList.add('active');
+
+      document.getElementById('noClassMsg') && (document.getElementById('noClassMsg').style.display = 'none');
+      document.getElementById('noExamMsg')  && (document.getElementById('noExamMsg').style.display  = 'none');
+
+      if (itemMode === 'class') {
+        // For classes: show board picker first, hide file browser until board chosen
+        selectedBoard = null;
+        currentPath   = '';
+        document.getElementById('boardClassLabel').textContent = `Class ${id}`;
+        document.getElementById('boardSelector').style.display = 'block';
+        // Reset pill active states
+        document.querySelectorAll('.board-pill').forEach(p => p.classList.remove('active','cbse-active'));
+        document.getElementById('fileBrowserCard').style.display = 'none';
+        document.getElementById('uploadCard').style.display      = 'none';
+        document.getElementById('ragCard').style.display         = 'none';
+      } else {
+        // Exam mode: go straight to file browser
+        selectedBoard = null;
+        currentPath   = `exam-${id}`;
+        document.getElementById('boardSelector').style.display   = 'none';
+        document.getElementById('fileBrowserCard').style.display = 'block';
+        document.getElementById('uploadCard').style.display      = 'block';
+        loadCurrentPath();
+        // Show RAG card for exam mode
+        if (typeof updateRagContext === 'function') updateRagContext();
+      }
+    }
+
+    /* ═══════════════════════════════════════
+       SELECT BOARD  (State Board / CBSE)
+    ═══════════════════════════════════════ */
+    function selectBoard(board) {
+      selectedBoard = board;
+      currentPath   = `class-${selectedId}/${board}`;
+
+      // Update pill active state
+      document.querySelectorAll('.board-pill').forEach(p => p.classList.remove('active','cbse-active'));
+      const pill = document.getElementById(board === 'stateboard' ? 'boardStatepill' : 'boardCbsepill');
+      pill?.classList.add(board === 'stateboard' ? 'active' : 'cbse-active');
+
+      // Show file browser + RAG card
+      document.getElementById('fileBrowserCard').style.display = 'block';
+      document.getElementById('uploadCard').style.display      = 'block';
+      loadCurrentPath();
+      // Update RAG context label and load indexed docs
+      if (typeof updateRagContext === 'function') updateRagContext();
+      // Auto-detect subject from board + path
+      if (typeof refreshAutoSubject === 'function') refreshAutoSubject('');
+    }
+
+    /* ═══════════════════════════════════════
+       EXTRA ACTIVITY — Programming accordion
+    ═══════════════════════════════════════ */
+    let progLangsOpen = false;
+
+    function toggleProgLangs() {
+      progLangsOpen = !progLangsOpen;
+      const panel   = document.getElementById('progLangLinks');
+      const chevron = document.getElementById('progChevron');
+      const trigger = document.getElementById('sideProgToggle');
+      panel.style.maxHeight   = progLangsOpen ? panel.scrollHeight + 'px' : '0';
+      chevron.style.transform = progLangsOpen ? 'rotate(180deg)' : '';
+      trigger.classList.toggle('active', progLangsOpen);
+    }
+
+    function selectProgrammingLang(lang) {
+      // Highlight the chosen language link
+      document.querySelectorAll('#progLangLinks .portal-link').forEach(a => a.classList.remove('active'));
+      event.currentTarget && event.currentTarget.classList.add('active');
+
+      // Switch to Exam › Programming and drill into the language subfolder
+      switchMode('exam');
+      selectItem('exam', 'programming');
+      setTimeout(() => {
+        currentPath = `exam-programming/${lang}`;
+        loadCurrentPath();
+        document.querySelector('.portal-main')?.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 80);
+    }
+
+
+    /* ═══════════════════════════════════════
+       BREADCRUMB
+    ═══════════════════════════════════════ */
+    const BOARD_LABELS = { stateboard: '🏫 State Board', cbse: '📘 CBSE' };
+
+    function buildBreadcrumb() {
+      const bc = document.getElementById('breadcrumb');
+      bc.innerHTML = '';
+      const parts = currentPath.split('/').filter(Boolean);
+
+      parts.forEach((part, i) => {
+        if (i > 0) { const sep = document.createElement('span'); sep.className = 'breadcrumb-sep'; sep.textContent = '›'; bc.appendChild(sep); }
+        let label;
+        if (i === 0) {
+          if (mode === 'class') label = `🏫 Class ${selectedId}`;
+          else {
+            const ex = DrDrive.EXAMS.find(e => `exam-${e.id}` === part);
+            label = ex ? `${ex.icon} ${ex.label}` : part;
+          }
+        } else if (i === 1 && mode === 'class' && BOARD_LABELS[part]) {
+          label = BOARD_LABELS[part];  // Show "🏫 State Board" or "📘 CBSE"
+        } else { label = part; }
+        const pathSoFar = parts.slice(0, i + 1).join('/');
+        const item = document.createElement('span');
+        item.className = 'breadcrumb-item' + (i === parts.length - 1 ? ' active' : '');
+        item.textContent = label;
+        if (i < parts.length - 1) item.onclick = () => navigateTo(pathSoFar);
+        bc.appendChild(item);
+      });
+    }
+
+    function navigateTo(path) {
+      currentPath = path;
+      loadCurrentPath();
+      // Auto-detect subject from the new folder name
+      if (typeof refreshAutoSubject === 'function') refreshAutoSubject('');
+    }
+
+    /* ═══════════════════════════════════════
+       LOAD CURRENT PATH
+    ═══════════════════════════════════════ */
+    async function loadCurrentPath() {
+      buildBreadcrumb();
+      updateUploadBanner();
+
+      const fg   = document.getElementById('folderGrid');
+      const fw   = document.getElementById('filesWrap');
+      const fb   = document.getElementById('filesBody');
+      const fd   = document.getElementById('filesDivider');
+      const emp  = document.getElementById('browserEmpty');
+      const load = document.getElementById('browserLoading');
+      const ttl  = document.getElementById('browserTitle');
+
+      fg.innerHTML = '';
+      fw.style.display = fd.style.display = emp.style.display = 'none';
+      load.style.display = 'block';
+
+      const parts = currentPath.split('/');
+      if (mode === 'class' && selectedBoard) {
+        const isSB = selectedBoard === 'stateboard';
+        const boardBadge = `<span class="board-badge ${isSB?'sb':'cb'}" style="margin-left:8px;">${isSB?'\ud83c\udfeb State Board':'\ud83d\udcd8 CBSE'}</span>`;
+        ttl.innerHTML = (parts.length > 2 ? `\ud83d\udcc2 ${escHtml(parts[parts.length-1])}` : `\ud83c\udfeb Class ${escHtml(selectedId)}`) + boardBadge;
+      } else {
+        ttl.textContent = parts.length > 1 ? `\ud83d\udcc2 ${parts[parts.length - 1]}` : (mode === 'class' ? `\ud83c\udfeb Class ${selectedId}` : `${DrDrive.EXAMS.find(e => e.id === selectedId)?.icon || '\ud83d\udcdd'} ${selectedId.toUpperCase()}`);
+      }
+
+      try {
+        const { folders, files } = await DrDrive.listFolderContents(currentPath);
+        load.style.display = 'none';
+
+        if (folders.length > 0) {
+          fg.innerHTML = folders.map(f => `
+            <div class="folder-card">
+              <div class="fc-top">
+                <span class="fc-icon">📂</span>
+                <span class="fc-name" title="${escAttr(f.name)}">${escHtml(f.name)}</span>
+              </div>
+              <div class="fc-actions">
+                <button class="fc-btn fc-btn-open" onclick="navigateTo('${escAttr(currentPath + '/' + f.name)}')">📂 Open</button>
+                <button class="fc-btn fc-btn-del" onclick="confirmDeleteFolder('${escAttr(currentPath + '/' + f.name)}','${escAttr(f.name)}')">🗑 Delete</button>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        if (files.length > 0) {
+          fd.style.display = 'flex';
+          fw.style.display = 'block';
+          // Store file objects for action lookup
+          window._currentFiles = files;
+          fb.innerHTML = files.map((f, idx) => {
+            const isChunk = f.isChunked;
+            const badge   = isChunk ? `<span class="chunk-badge">⚡ Chunked</span>` : '';
+            return `
+            <tr id="frow-${idx}">
+              <td><div class="file-name-cell"><span>${DrDrive.getIcon(f.mimeType)}</span><span class="file-name-text" title="${escAttr(f.displayName)}">${escHtml(f.displayName)}</span>${badge}</div></td>
+              <td style="color:var(--muted);white-space:nowrap;">${DrDrive.formatSize(f.size)}</td>
+              <td style="color:var(--muted);white-space:nowrap;">${DrDrive.formatDate(f.createdTime)}</td>
+              <td>
+                <button class="dots-btn" title="Actions" onclick="openActionMenu(event,${idx},${isChunk},'${escAttr(f.id)}','${escAttr(f.displayName)}')">⋯</button>
+              </td>
+            </tr>
+          `;
+          }).join('');
+        }
+
+        if (folders.length === 0 && files.length === 0) emp.style.display = 'block';
+        updateGlobalStats();
+      } catch(err) {
+        load.style.display = 'none'; emp.style.display = 'block';
+        emp.querySelector('h3').textContent = '⚠️ Error';
+        emp.querySelector('p').textContent = err.message;
+      }
+    }
+
+    async function updateGlobalStats() {
+      try {
+        const { files: all } = await DrDrive.listFiles('');
+        document.getElementById('statTotal').textContent = all.length;
+        document.getElementById('statPdf').textContent   = all.filter(f => f.mimeType === 'application/pdf').length;
+        document.getElementById('statOther').textContent = all.filter(f => f.mimeType !== 'application/pdf').length;
+      } catch(_) {}
+    }
+
+    function updateUploadBanner() {
+      const parts = currentPath.split('/').filter(Boolean);
+      let display;
+      if (mode === 'class') display = parts.map((p, i) => i === 0 ? `Class ${selectedId}` : p).join(' › ');
+      else {
+        const ex = DrDrive.EXAMS.find(e => e.id === selectedId);
+        display = parts.map((p, i) => i === 0 ? `${ex?.icon||''} ${ex?.label||p}` : p).join(' › ');
+      }
+      document.getElementById('uploadPathText').textContent = display || '—';
+    }
+
+    /* ═══════════════════════════════════════
+       UPLOAD  (with chunked upload support)
+    ═══════════════════════════════════════ */
+    const fileInput    = document.getElementById('fileInput');
+    const uploadZone   = document.getElementById('uploadZone');
+    const progressWrap = document.getElementById('uploadProgress');
+    const progressFill = document.getElementById('progressFill');
+    const progressFile = document.getElementById('progressFile');
+    const progressPct  = document.getElementById('progressPct');
+    const chunkInfo    = document.getElementById('chunkInfo');
+    const statusEl     = document.getElementById('uploadStatus');
+
+    const CHUNK_SIZE_MB = (typeof DrDrive !== 'undefined' && DrDrive.CHUNK_SIZE_MB) ? DrDrive.CHUNK_SIZE_MB : 6;
+    const CHUNK_BYTES   = CHUNK_SIZE_MB * 1024 * 1024;
+
+    uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+    uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+    uploadZone.addEventListener('drop', e => {
+      e.preventDefault(); uploadZone.classList.remove('dragover');
+      const files = Array.from(e.dataTransfer.files || []);
+      if (files.length) enqueueUploads(files);
+    });
+
+    /* ── Fallback click on the zone (mobile reliability) ──
+       Some mobile browsers don't reliably fire the file input
+       change when the input is the click target of an overlay.
+       So we add a delegated click on the zone that calls
+       fileInput.click() programmatically. The input itself
+       already has its own change handler.                       */
+    uploadZone.addEventListener('click', (e) => {
+      // If the click came from the input itself, let it handle
+      if (e.target === fileInput) return;
+      // If the input is disabled (during upload), do nothing
+      if (fileInput.disabled) return;
+      e.preventDefault();
+      try { fileInput.click(); } catch(_) {}
+    });
+    // Keyboard accessibility
+    uploadZone.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        try { fileInput.click(); } catch(_) {}
+      }
+    });
+
+    /* ═══════════════════════════════════════
+       MULTI-FILE UPLOAD QUEUE
+       Accepts a FileList / array, runs uploads
+       sequentially (Supabase friendly), shows
+       per-file progress and a live queue list.
+    ═══════════════════════════════════════ */
+    const queueList     = document.getElementById('uploadQueue');
+    const progressCount = document.getElementById('progressCount');
+    const cancelQueueBtn= document.getElementById('cancelQueueBtn');
+
+    const uploadQueue = {
+      items: [],          // [{ file, state, liEl, sizeLabel }]
+      running: false,
+      cancelled: false,
+      currentIdx: -1,
+      successCount: 0,
+      failCount: 0
+    };
+
+    function getFileIcon(name) {
+      const ext = (name.split('.').pop() || '').toLowerCase();
+      if (['pdf'].includes(ext))            return '📕';
+      if (['doc','docx'].includes(ext))     return '📘';
+      if (['ppt','pptx'].includes(ext))     return '📙';
+      if (['xls','xlsx'].includes(ext))     return '📗';
+      if (['jpg','jpeg','png','gif','webp','bmp','tiff'].includes(ext)) return '🖼️';
+      if (['mp4','mov','avi','mkv','webm'].includes(ext)) return '🎬';
+      if (['mp3','wav','ogg','m4a'].includes(ext))        return '🎵';
+      if (['txt','md'].includes(ext))       return '📄';
+      return '📎';
+    }
+
+    function renderQueue() {
+      queueList.innerHTML = '';
+      uploadQueue.items.forEach((it) => {
+        const li = document.createElement('li');
+        li.style.flexWrap = 'wrap';
+        const errHtml = it.errorMsg
+          ? `<div style="width:100%;font-size:.72rem;color:#9B1148;margin-top:4px;word-break:break-word;line-height:1.35;">Reason: ${escHtml(it.errorMsg)}</div>`
+          : '';
+        li.innerHTML = `
+          <span class="uq-icon">${getFileIcon(it.file.name)}</span>
+          <span class="uq-name" title="${escHtml(it.file.name)}">${escHtml(it.file.name)}</span>
+          <span class="uq-size">${escHtml(it.sizeLabel)}</span>
+          <span class="uq-state ${it.state}">${escHtml(it.stateLabel)}</span>
+          ${errHtml}
+        `;
+        it.liEl = li;
+        queueList.appendChild(li);
+      });
+    }
+
+    function enqueueUploads(files) {
+      if (!files || !files.length) {
+        setStatus('⚠️ No files to upload.', 'error');
+        return;
+      }
+
+      // Guard: a class/exam must be selected so the upload has a destination
+      if (!selectedId) {
+        setStatus('❌ Please select a class or exam first (top of the page).', 'error');
+        return;
+      }
+
+      console.log('[upload] enqueueing', files.length, 'file(s) to', currentPath);
+      // Auto-detect subject from the first file
+      refreshAutoSubject(files[0].name);
+
+      // If a previous session is fully done, clear the queue list
+      // so a new selection starts with a fresh slate (no stale
+      // "✅ Done" rows from the previous batch).
+      if (!uploadQueue.running) {
+        uploadQueue.items = [];
+        uploadQueue.successCount = 0;
+        uploadQueue.failCount = 0;
+        uploadQueue.cancelled = false;
+        // Reset progress UI for the new session
+        progressFill.style.width    = '0%';
+        progressPct.textContent     = '0%';
+        progressFile.textContent    = 'Uploading…';
+        progressCount.textContent   = '';
+        cancelQueueBtn.disabled     = false;
+        cancelQueueBtn.textContent  = '✕ Cancel remaining';
+        // Clear stale status message
+        statusEl.className = 'status-msg';
+        statusEl.textContent = '';
+      }
+
+      files.forEach((f) => {
+        uploadQueue.items.push({
+          file: f,
+          state: 'queued',
+          stateLabel: 'Queued',
+          sizeLabel: DrDrive.formatSize(f.size),
+          liEl: null
+        });
+      });
+      queueList.style.display = 'block';
+      cancelQueueBtn.style.display = 'inline-block';
+      progressWrap.style.display  = 'block';
+      renderQueue();
+      // Show immediate feedback that files were accepted
+      setStatus(`📥 ${files.length} file${files.length>1?'s':''} queued — uploading…`, 'success');
+      // Start runner if not already running
+      if (!uploadQueue.running) processQueue();
+    }
+
+    async function processQueue() {
+      if (uploadQueue.running) return;
+      uploadQueue.running = true;
+      uploadQueue.cancelled = false;
+      uploadQueue.successCount = 0;
+      uploadQueue.failCount = 0;
+
+      const total = uploadQueue.items.length;
+      for (let i = 0; i < total; i++) {
+        if (uploadQueue.cancelled) {
+          // Mark remaining as skipped
+          for (let j = i; j < total; j++) {
+            const it = uploadQueue.items[j];
+            if (it.state === 'queued') {
+              it.state = 'skipped';
+              it.stateLabel = 'Skipped';
+            }
+          }
+          renderQueue();
+          break;
+        }
+        const it = uploadQueue.items[i];
+        if (it.state !== 'queued') continue; // skip already-done
+        uploadQueue.currentIdx = i;
+        it.state = 'active';
+        it.stateLabel = 'Uploading…';
+        renderQueue();
+        progressCount.textContent = `${i + 1}/${total}`;
+        try {
+          await uploadSingleFile(it.file, i + 1, total);
+          it.state = 'done';
+          it.stateLabel = '✅ Done';
+          uploadQueue.successCount++;
+        } catch (err) {
+          it.state = 'failed';
+          it.stateLabel = '❌ Failed';
+          it.errorMsg = (err && err.message) ? String(err.message) : 'Upload failed.';
+          uploadQueue.failCount++;
+          console.error('[upload]', it.file.name, err);
+        }
+        renderQueue();
+      }
+      uploadQueue.running = false;
+
+      // Final status summary
+      const skipped = uploadQueue.items.filter(x => x.state === 'skipped').length;
+      const total2  = uploadQueue.items.length;
+      const ok      = uploadQueue.successCount;
+      const fail    = uploadQueue.failCount;
+      const firstErr = (uploadQueue.items.find(x => x.errorMsg) || {}).errorMsg || '';
+      let summary = '';
+      if (uploadQueue.cancelled) {
+        summary = `⏹ Cancelled. ${ok} uploaded, ${skipped} skipped.`;
+        setStatus(summary, fail ? 'error' : 'success');
+      } else if (ok === total2) {
+        summary = `✅ All ${total2} file${total2>1?'s':''} uploaded successfully!`;
+        setStatus(summary, 'success');
+        loadCurrentPath();
+      } else if (ok > 0) {
+        summary = `⚠️ ${ok} of ${total2} uploaded. ${fail} failed.${firstErr ? ' (' + firstErr + ')' : ''}`;
+        setStatus(summary, 'error');
+        loadCurrentPath();
+      } else {
+        summary = `❌ All ${total2} uploads failed.${firstErr ? ' Reason: ' + firstErr : ''}`;
+        setStatus(summary, 'error');
+      }
+      // Only auto-hide when there are NO failures so mobile users can read the error reason.
+      if (fail === 0 && !uploadQueue.cancelled) {
+        setTimeout(() => {
+          if (!uploadQueue.running) {
+            queueList.style.display = 'none';
+            cancelQueueBtn.style.display = 'none';
+            progressWrap.style.display = 'none';
+            chunkInfo.style.display    = 'none';
+          }
+        }, 4500);
+      } else {
+        cancelQueueBtn.style.display = 'none';
+      }
+    }
+
+    cancelQueueBtn.addEventListener('click', () => {
+      if (!uploadQueue.running) return;
+      uploadQueue.cancelled = true;
+      cancelQueueBtn.disabled = true;
+      cancelQueueBtn.textContent = '⏳ Cancelling…';
+    });
+
+    function setStatus(msg, type) { statusEl.textContent = msg; statusEl.className = 'status-msg ' + type; }
+
+    /* ── Toggle switch visual ── */
+    (function() {
+      const toggle = document.getElementById('autoIndexToggle');
+      const track  = document.getElementById('autoIndexTrack');
+      const thumb  = document.getElementById('autoIndexThumb');
+      if (!toggle) return;
+      function syncToggle() {
+        const on = toggle.checked;
+        track.style.background = on ? 'var(--accent)' : 'rgba(255,255,255,0.15)';
+        thumb.style.transform  = on ? 'translateX(18px)' : 'translateX(0)';
+        document.getElementById('autoIndexSubjectWrap').style.opacity = on ? '1' : '0.4';
+        document.getElementById('autoIndexSubjectWrap').style.pointerEvents = on ? '' : 'none';
+      }
+      toggle.addEventListener('change', syncToggle);
+      syncToggle();
+    })();
+
+    /* ════════════════════════════════════════════════════════
+       SMART SUBJECT AUTO-DETECTION
+       Scores the current path + filename against keyword map.
+       Folder name = highest weight (3×), filename = 2×,
+       any path segment = 1×.
+    ════════════════════════════════════════════════════════ */
+    const SUBJECT_KEYWORDS = {
+      Physics:   ['physics','phy','phys','mechanics','optics','thermodynamics','electro','magnetism','motion','kinematics','wave','light','sound','force','energy','quantum','nuclear'],
+      Chemistry: ['chemistry','chem','organic','inorganic','periodic','mole','reaction','atom','molecule','acid','base','polymer','bond','titration','electrochemistry'],
+      Biology:   ['biology','bio','cell','genetics','evolution','ecology','photosynthesis','respiration','digestion','nervous','immune','taxonomy'],
+      Botany:    ['botany','plant','flower','leaf','root','stem','chlorophyll','pollination','seed','algae','fungi','bryophyte'],
+      Zoology:   ['zoology','animal','mammal','reptile','amphibian','insect','vertebrate','invertebrate','zoo','fauna'],
+      Maths:     ['maths','math','mathematics','algebra','geometry','trigonometry','calculus','statistics','probability','number','matrix','integration','differentiation','logarithm'],
+      Science:   ['science','sci','general science','environmental','earth','space','universe','experiment'],
+      Social:    ['social','history','geography','civics','economics','political','government','trade','culture','civilization','democracy','constitution'],
+      English:   ['english','grammar','literature','poem','prose','essay','comprehension','vocabulary','writing','language','novel'],
+      Computer:  ['computer','cs','python','programming','code','coding','algorithm','database','software','hardware','network','internet','java','html','css','javascript','c++','binary'],
+      Tamil:     ['tamil','ilakkiyam','kavithai','varalaru','இலக்கியம்','தமிழ்'],
+      Hindi:     ['hindi','vyakaran','kavita','kahani','भाषा','हिंदी'],
+      General:   []
+    };
+
+    function detectSubject(filePath, fileName) {
+      // Normalize: all text to lowercase, split on common separators
+      const pathParts  = (filePath || '').toLowerCase().split(/[\/\-_\. ]/);
+      const fileParts  = (fileName  || '').toLowerCase().replace(/\.[^.]+$/, '').split(/[\/\-_\. ]/);
+      const folderName = pathParts[pathParts.length - 1] || ''; // immediate folder
+
+      const scores = {};
+
+      for (const [subject, keywords] of Object.entries(SUBJECT_KEYWORDS)) {
+        if (subject === 'General') continue;
+        let score = 0;
+        for (const kw of keywords) {
+          // Folder name match → highest weight (3×)
+          if (folderName.includes(kw)) score += 3;
+          // File name match → medium weight (2×)
+          if (fileParts.some(p => p.includes(kw))) score += 2;
+          // Any path part match → low weight (1×)
+          if (pathParts.some(p => p.includes(kw))) score += 1;
+        }
+        scores[subject] = score;
+      }
+
+      // Pick subject with highest score (min score 1 to avoid false positives)
+      const best = Object.entries(scores).sort((a, b) => b[1] - a[1])[0];
+      return (best && best[1] >= 1) ? best[0] : 'General';
+    }
+
+    function setAutoSubject(subject) {
+      const label  = document.getElementById('autoSubjectLabel');
+      const select = document.getElementById('autoIndexSubject');
+      if (label)  label.textContent = subject;
+      if (select) select.value = subject;
+    }
+
+    function refreshAutoSubject(fileName) {
+      const detected = detectSubject(currentPath, fileName || '');
+      setAutoSubject(detected);
+    }
+
+    function toggleSubjectOverride() {
+      const select = document.getElementById('autoIndexSubject');
+      const btn    = document.getElementById('autoSubjectChangeBtn');
+      const isHidden = select.style.display === 'none';
+      select.style.display = isHidden ? 'block' : 'none';
+      btn.textContent = isHidden ? '✓ done' : 'change';
+      if (isHidden) select.focus();
+    }
+
+    function applySubjectOverride() {
+      const select = document.getElementById('autoIndexSubject');
+      const label  = document.getElementById('autoSubjectLabel');
+      const btn    = document.getElementById('autoSubjectChangeBtn');
+      if (label)  label.textContent = select.value;
+      select.style.display = 'none';
+      btn.textContent = 'change';
+    }
+
+    // Run detection when file is picked before upload starts
+    // IMPORTANT: reset value FIRST so the same file can be re-picked
+    // after a failed/cancelled upload.
+    let _lastPickerEventTs = 0;
+    let _lastPickerSig = '';
+    function _handlePickedFiles(source) {
+      try {
+        const files = Array.from(fileInput.files || []);
+        if (!files.length) {
+          if (source === 'change') setStatus('⚠️ No files detected. Please try again.', 'error');
+          return;
+        }
+        const sig = files.map(f => `${f.name}:${f.size}:${f.lastModified}`).join('|');
+        const now = Date.now();
+        // Prevent mobile browsers from double-enqueueing when both `input` and `change` fire.
+        if (sig === _lastPickerSig && (now - _lastPickerEventTs) < 1500) {
+          return;
+        }
+        _lastPickerSig = sig;
+        _lastPickerEventTs = now;
+        console.log('[upload] fileInput', source, 'fired with', files.length, 'file(s)');
+        enqueueUploads(files);
+      } catch (err) {
+        console.error('[upload]', source, 'handler error:', err);
+        setStatus('❌ Could not read selected files: ' + (err?.message || err), 'error');
+      } finally {
+        // Clear the input synchronously so re-selecting the same file always fires.
+        try { fileInput.value = ''; } catch(_) {}
+      }
+    }
+    fileInput.addEventListener('change', () => _handlePickedFiles('change'));
+    fileInput.addEventListener('input',  () => _handlePickedFiles('input'));
+
+    /* ── Upload a single file. Used by the queue runner. ── */
+    async function uploadSingleFile(file, idx, total) {
+      if (!selectedId) { throw new Error('Please select a class or exam first.'); }
+
+      const isChunked   = file.size > CHUNK_BYTES;
+      const totalChunks = isChunked ? Math.ceil(file.size / CHUNK_BYTES) : 1;
+
+      statusEl.className = 'status-msg';
+      progressWrap.style.display  = 'block';
+      cancelQueueBtn.style.display= 'inline-block';
+      progressFill.style.width    = '0%';
+      progressFile.textContent    = `[${idx}/${total}] ${file.name} (${DrDrive.formatSize(file.size)})`;
+      progressPct.textContent     = '0%';
+
+      if (isChunked) {
+        chunkInfo.style.display   = 'block';
+        chunkInfo.textContent     = `⚡ Large file — splitting into ${totalChunks} chunks of ${CHUNK_SIZE_MB} MB each…`;
+      } else {
+        chunkInfo.style.display   = 'none';
+      }
+
+      // For chunked files, intercept to show per-chunk status
+      let lastChunkShown = 0;
+      const updateProgress = isChunked ? (pct => {
+        progressFill.style.width = pct + '%';
+        progressPct.textContent  = pct + '%';
+        // Estimate which chunk we're on (chunks span 2%–92%)
+        if (pct >= 2 && pct < 95) {
+          const chunksDone = Math.round(((pct - 2) / 90) * totalChunks);
+          if (chunksDone !== lastChunkShown) {
+            lastChunkShown = chunksDone;
+            chunkInfo.textContent = `⚡ Uploading chunk ${Math.min(chunksDone + 1, totalChunks)} of ${totalChunks}… (${pct}%)`;
+          }
+        } else if (pct >= 95) {
+          chunkInfo.textContent = '⚡ Finalising — saving metadata…';
+        }
+      }) : (pct => {
+        progressFill.style.width = pct + '%';
+        progressPct.textContent  = pct + '%';
+      });
+
+      try {
+        await DrDrive.uploadFile(file, currentPath, updateProgress);
+        progressFill.style.width = '100%'; progressPct.textContent = '100%';
+        if (isChunked) chunkInfo.textContent = `✅ All ${totalChunks} chunks uploaded successfully!`;
+
+        // ── Auto-index for AI Assistant ──
+        const aiToggle = document.getElementById('autoIndexToggle');
+        const canIndex = aiToggle && aiToggle.checked && window.RAGEngine;
+        const indexable = /\.(pdf|jpg|jpeg|png|webp|bmp|tiff|txt)$/i.test(file.name)
+          || ['application/pdf','text/plain'].includes(file.type)
+          || file.type.startsWith('image/');
+
+        if (canIndex && indexable) {
+          const aiProg   = document.getElementById('aiIndexProgress');
+          const aiStatus = document.getElementById('aiIndexStatus');
+          const aiPct    = document.getElementById('aiIndexPct');
+          const aiFill   = document.getElementById('aiIndexFill');
+          aiProg.style.display = 'block';
+
+          // Build metadata from current context
+          const classLevel   = (mode === 'class') ? String(selectedId) : '';
+          const examCategory = (mode === 'exam')  ? String(selectedId).toUpperCase()
+                             : (selectedBoard === 'cbse') ? 'CBSE'
+                             : (selectedBoard === 'stateboard') ? 'Stateboard'
+                             : 'General';
+          const subject       = document.getElementById('autoIndexSubject')?.value || 'General';
+          const teacherEmail  = window.DrAuth?.getUser()?.email || 'unknown';
+          const institutionId = window.DrAuth?.getInstitutionId() || '';
+          const titleBase     = file.name.replace(/\.[^.]+$/, '').replace(/[-_]/g, ' ');
+
+          try {
+            const result = await window.RAGEngine.processAndSaveFile(
+              file,
+              {
+                title:          titleBase,
+                class_level:    classLevel,
+                subject:        subject,
+                exam_category:  examCategory,
+                chapter:        currentPath.split('/').pop().replace(/[-_]/g,' ') || '',
+                uploaded_by:    teacherEmail,
+                institution_id: institutionId
+              },
+              (pct, status) => {
+                aiFill.style.width = pct + '%';
+                aiStatus.textContent = '🧠 ' + status;
+                aiPct.textContent = Math.round(pct) + '%';
+              }
+            );
+            if (result.success) {
+              aiStatus.textContent = `✅ AI indexed: ${result.chunks} chunks (~${(result.words||0).toLocaleString()} words)`;
+              aiStatus.style.color = '#4ade80';
+              // Refresh the RAG doc list
+              if (typeof loadRagDocs === 'function') loadRagDocs();
+            } else {
+              aiStatus.textContent = '⚠️ AI index failed: ' + (result.error || 'Unknown error');
+              aiStatus.style.color = '#f87171';
+            }
+          } catch(aiErr) {
+            aiStatus.textContent = '⚠️ AI index error: ' + aiErr.message;
+            aiStatus.style.color = '#f87171';
+          }
+          setTimeout(() => { aiProg.style.display = 'none'; aiStatus.style.color = ''; }, 5000);
+        }
+      } catch(err) {
+        // Translate network / fetch errors into a friendly message
+        const msg = (err && err.message) ? err.message : 'Upload failed.';
+        if (msg.includes('Failed to fetch') || msg.includes('fetch')) {
+          throw new Error('Network / Connection error. Please check your internet connection and retry.');
+        }
+        throw new Error(msg);
+      }
+    }
+
+    /* ═══════════════════════════════════════
+       NEW FOLDER MODAL
+    ═══════════════════════════════════════ */
+    function openNewFolderModal() {
+      if (!selectedId) { alert('Please select a class or exam first.'); return; }
+      document.getElementById('newFolderDesc').textContent = `Inside: ${document.getElementById('uploadPathText').textContent}`;
+      document.getElementById('newFolderName').value = '';
+      document.getElementById('newFolderModal').classList.add('show');
+      setTimeout(() => document.getElementById('newFolderName').focus(), 80);
+    }
+    function closeNewFolderModal() { document.getElementById('newFolderModal').classList.remove('show'); }
+
+    async function doCreateFolder() {
+      const name = document.getElementById('newFolderName').value.trim();
+      if (!name) { document.getElementById('newFolderName').focus(); return; }
+      const safe = name.replace(/[^a-zA-Z0-9 _\-().]/g, '_').trim();
+      if (!safe) { alert('Invalid name.'); return; }
+      const btn = document.getElementById('createFolderBtn');
+      btn.textContent = 'Creating…'; btn.disabled = true;
+      try {
+        await DrDrive.createFolder(`${currentPath}/${safe}`);
+        closeNewFolderModal();
+        loadCurrentPath();
+      } catch(err) { alert('Error: ' + err.message); }
+      finally { btn.textContent = '✔ Create'; btn.disabled = false; }
+    }
+
+    document.getElementById('newFolderName').addEventListener('keydown', e => {
+      if (e.key === 'Enter') doCreateFolder();
+      if (e.key === 'Escape') closeNewFolderModal();
+    });
+
+    /* ═══════════════════════════════════════
+       THREE-DOTS ACTION MENU
+    ═══════════════════════════════════════ */
+    let _activeMenu = null;
+
+    function openActionMenu(event, idx, isChunked, fileId, displayName) {
+      event.stopPropagation();
+      closeActionMenu();
+
+      const btn  = event.currentTarget;
+      const rect = btn.getBoundingClientRect();
+
+      const menu = document.createElement('div');
+      menu.className = 'action-menu';
+      menu.id = 'actionMenuEl';
+
+      // Move item — disabled for chunked
+      const moveItem = isChunked
+        ? `<button class="menu-item disabled" title="Chunked files cannot be moved">
+             <span class="menu-icon">📦</span> Move
+             <span style="margin-left:auto;font-size:.65rem;opacity:.5;font-weight:700;">N/A</span>
+           </button>`
+        : `<button class="menu-item" onclick="closeActionMenu();openMoveModal('${escAttr(fileId)}','${escAttr(displayName)}')">
+             <span class="menu-icon">📦</span> Move
+           </button>`;
+
+      // Download item
+      const dlItem = isChunked
+        ? `<button class="menu-item" onclick="closeActionMenu();handleDownload(${idx})">
+             <span class="menu-icon">⬇️</span> Download
+           </button>`
+        : `<a class="menu-item" href="${escAttr(DrDrive.getDownloadUrl(fileId, displayName))}" target="_blank" rel="noopener" onclick="closeActionMenu()" download="${escAttr(displayName)}" style="text-decoration:none;">
+             <span class="menu-icon">⬇️</span> Download
+           </a>`;
+
+      menu.innerHTML = `
+        <button class="menu-item" onclick="closeActionMenu();handlePreview(${idx})">
+          <span class="menu-icon">👁️</span> Preview
+        </button>
+        ${dlItem}
+        <div class="menu-sep"></div>
+        ${moveItem}
+        <div class="menu-sep"></div>
+        <button class="menu-item" onclick="closeActionMenu();indexFileForAI(${idx})" style="color:var(--accent);">
+          <span class="menu-icon">🧠</span> Index for AI
+        </button>
+        <div class="menu-sep"></div>
+        <button class="menu-item danger" onclick="closeActionMenu();confirmDeleteFile('${escAttr(fileId)}','${escAttr(displayName)}',${idx})">
+          <span class="menu-icon">🗑️</span> Delete
+        </button>
+      `;
+
+      // position: fixed uses VIEWPORT coordinates — no scrollY/scrollX
+      const spaceBelow = window.innerHeight - rect.bottom;
+      const menuH = 190;
+      let top, left;
+      if (spaceBelow < menuH + 12) {
+        top  = rect.top - menuH - 6;          // flip above button
+      } else {
+        top  = rect.bottom + 6;               // below button
+      }
+      left = Math.max(8, rect.right - 186);   // right-align to button edge
+
+      menu.style.top  = top  + 'px';
+      menu.style.left = left + 'px';
+
+      document.body.appendChild(menu);
+      _activeMenu = menu;
+
+      // Close on any outside click — use setTimeout so this click finishes first
+      setTimeout(() => {
+        document.addEventListener('click', closeActionMenu, { once: true });
+        document.addEventListener('keydown', _menuKeyClose);
+      }, 0);
+    }
+
+    function _menuKeyClose(e) {
+      if (e.key === 'Escape') closeActionMenu();
+    }
+
+    function closeActionMenu() {
+      if (_activeMenu) { _activeMenu.remove(); _activeMenu = null; }
+      document.removeEventListener('keydown', _menuKeyClose);
+    }
+
+    /* ═══════════════════════════════════════════════════
+       INDEX EXISTING FILE FOR AI  (from ⋯ action menu)
+       Fetches the file from Supabase Storage → OCR/extract
+       → saves to rag_documents table
+    ═══════════════════════════════════════════════════ */
+    async function indexFileForAI(fileIdx) {
+      const f = (window._currentFiles || [])[fileIdx];
+      if (!f) return;
+      if (!window.RAGEngine) { alert('RAG engine not loaded — refresh the page.'); return; }
+
+      // Only PDF, image, txt supported
+      const ext = (f.displayName || f.name || '').split('.').pop().toLowerCase();
+      const supportedExts = ['pdf','jpg','jpeg','png','webp','bmp','tiff','txt'];
+      const isSupportedMime = f.mimeType === 'application/pdf' || f.mimeType.startsWith('image/') || f.mimeType === 'text/plain';
+      if (!supportedExts.includes(ext) && !isSupportedMime) {
+        alert(`❌ Only PDF, Image (JPG/PNG/WEBP), or TXT files can be indexed for AI.\n\nThis file type (${f.mimeType || ext}) cannot be OCR-processed.`);
+        return;
+      }
+
+      // Pick subject via a minimal prompt overlay
+      const subject = await _pickSubjectDialog(f.displayName);
+      if (subject === null) return; // cancelled
+
+      // Build context metadata
+      const classLevel   = (mode === 'class') ? String(selectedId) : '';
+      const examCategory = (mode === 'exam')  ? String(selectedId).toUpperCase()
+                         : (selectedBoard === 'cbse')       ? 'CBSE'
+                         : (selectedBoard === 'stateboard') ? 'Stateboard'
+                         : 'General';
+      const teacherEmail  = window.DrAuth?.getUser()?.email || 'unknown';
+      const institutionId = window.DrAuth?.getInstitutionId() || '';
+      const titleBase     = (f.displayName || f.name || '').replace(/\.[^.]+$/, '').replace(/[-_]/g,' ');
+
+      // Show floating toast progress
+      const toast = _buildAIIndexToast(f.displayName);
+      document.body.appendChild(toast);
+      const toastStatus = toast.querySelector('.ai-toast-status');
+      const toastFill   = toast.querySelector('.ai-toast-fill');
+      const toastPct    = toast.querySelector('.ai-toast-pct');
+
+      try {
+        // Fetch file from Supabase Storage as a Blob
+        toastStatus.textContent = '⬇️ Fetching file from storage…';
+        const publicUrl = DrDrive.getPreviewUrl(f.id).replace('?download=','');
+
+        const resp = await fetch(publicUrl);
+        if (!resp.ok) throw new Error(`Could not fetch file (HTTP ${resp.status}). Check storage permissions.`);
+        const blob = await resp.blob();
+        const mimeType = blob.type || f.mimeType || 'application/octet-stream';
+        const fileObj = new File([blob], f.displayName || f.name, { type: mimeType });
+
+        toastStatus.textContent = '🧠 Extracting text / OCR…';
+
+        const result = await window.RAGEngine.processAndSaveFile(
+          fileObj,
+          {
+            title:          titleBase,
+            class_level:    classLevel,
+            subject:        subject,
+            exam_category:  examCategory,
+            chapter:        currentPath.split('/').pop().replace(/[-_]/g,' ') || '',
+            uploaded_by:    teacherEmail,
+            institution_id: institutionId
+          },
+          (pct, status) => {
+            toastFill.style.width = pct + '%';
+            toastStatus.textContent = '🧠 ' + status;
+            toastPct.textContent = Math.round(pct) + '%';
+          }
+        );
+
+        if (result.success) {
+          toastStatus.textContent = `✅ Done! ${result.chunks} chunks (~${(result.words||0).toLocaleString()} words) indexed for AI`;
+          toastStatus.style.color = '#4ade80';
+          toastFill.style.width = '100%';
+          if (typeof loadRagDocs === 'function') loadRagDocs();
+        } else {
+          toastStatus.textContent = '❌ ' + (result.error || 'Indexing failed.');
+          toastStatus.style.color = '#f87171';
+        }
+      } catch(err) {
+        toastStatus.textContent = '❌ ' + err.message;
+        toastStatus.style.color = '#f87171';
+      }
+      setTimeout(() => toast.remove(), 7000);
+    }
+
+    /* Build subject picker dialog */
+    function _pickSubjectDialog(fileName) {
+      return new Promise(resolve => {
+        const overlay = document.createElement('div');
+        overlay.style.cssText = 'position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px;';
+        const subjects = ['General','Physics','Chemistry','Biology','Botany','Zoology','Maths','Science','Social','English','Computer'];
+        overlay.innerHTML = `
+          <div style="background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:28px;max-width:420px;width:100%;box-shadow:0 30px 60px rgba(0,0,0,.5);">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+              <span style="font-size:1.6rem;">🧠</span>
+              <h3 style="margin:0;font-size:1rem;">Index for AI Assistant</h3>
+            </div>
+            <p style="color:var(--muted);font-size:.82rem;margin-bottom:16px;">Select the subject for <strong style="color:var(--ink);">${fileName}</strong></p>
+            <select id="aiSubjectPick" class="modal-input" style="width:100%;margin-bottom:16px;font-size:.9rem;padding:10px 12px;">
+              ${subjects.map(s => `<option value="${s}">${s}</option>`).join('')}
+            </select>
+            <div style="display:flex;gap:10px;">
+              <button id="aiPickCancel" style="flex:1;padding:10px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;font:600 .88rem 'Outfit',sans-serif;">Cancel</button>
+              <button id="aiPickConfirm" style="flex:1;padding:10px;border-radius:9px;border:none;background:#C2185B;color:#FFFFFF;cursor:pointer;font:700 .88rem 'Outfit',sans-serif;">🧠 Index Now</button>
+            </div>
+          </div>`;
+        document.body.appendChild(overlay);
+        overlay.querySelector('#aiPickCancel').onclick  = () => { overlay.remove(); resolve(null); };
+        overlay.querySelector('#aiPickConfirm').onclick = () => {
+          const val = overlay.querySelector('#aiSubjectPick').value;
+          overlay.remove();
+          resolve(val);
+        };
+        overlay.onclick = (e) => { if (e.target === overlay) { overlay.remove(); resolve(null); } };
+      });
+    }
+
+    /* Build floating AI index progress toast */
+    function _buildAIIndexToast(fileName) {
+      const div = document.createElement('div');
+      div.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:9700;width:320px;padding:16px 18px;border-radius:14px;background:rgba(3,3,7,0.95);border:1px solid rgba(0,229,204,0.3);backdrop-filter:blur(20px);box-shadow:0 20px 40px rgba(0,0,0,.5);';
+      div.innerHTML = `
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+          <span style="font-size:1.2rem;">🧠</span>
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:700;font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${fileName}</div>
+            <div class="ai-toast-status" style="font-size:.74rem;color:var(--muted);">Starting…</div>
+          </div>
+          <span class="ai-toast-pct" style="font-size:.74rem;font-weight:700;color:var(--accent);">0%</span>
+        </div>
+        <div style="height:4px;background:rgba(255,255,255,0.08);border-radius:999px;overflow:hidden;">
+          <div class="ai-toast-fill" style="height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#C2185B,#1E3A5F);transition:width .4s;"></div>
+        </div>`;
+      return div;
+    }
+
+    /* ═══════════════════════════════════════
+       PREVIEW / DOWNLOAD HANDLERS
+       Handle both regular and chunked files
+    ═══════════════════════════════════════ */
+    async function handlePreview(fileIdx) {
+      const f = (window._currentFiles || [])[fileIdx];
+      if (!f) return;
+      if (f.isChunked) {
+        await openChunkedPreview(f);
+      } else {
+        openPreview(f.id, f.displayName);
+      }
+    }
+
+    async function handleDownload(fileIdx) {
+      const f = (window._currentFiles || [])[fileIdx];
+      if (!f) return;
+      if (f.isChunked) {
+        await triggerChunkedDownload(f);
+      } else {
+        window.open(DrDrive.getDownloadUrl(f.id), '_blank', 'noopener,noreferrer');
+      }
+    }
+
+    /* Show a reassembly progress overlay then download.
+       After completion, shows an "Open File" button that works on mobile. */
+    async function triggerChunkedDownload(fileObj) {
+      const overlay = _buildDlOverlay(fileObj.displayName, fileObj.chunkMeta?.totalChunks || '?');
+      document.body.appendChild(overlay);
+      const fill    = overlay.querySelector('.chunk-dl-fill');
+      const pct     = overlay.querySelector('.chunk-dl-pct');
+      const box     = overlay.querySelector('.chunk-dl-box');
+      try {
+        const result = await DrDrive.downloadChunkedFile(fileObj, p => {
+          fill.style.width = p + '%';
+          pct.textContent  = p + '%';
+        });
+        // Transition overlay to "Done" state with Open button
+        box.innerHTML = `
+          <div style="font-size:2.2rem;margin-bottom:10px;">✅</div>
+          <h3 style="color:#4ade80;">Download Complete!</h3>
+          <p style="word-break:break-word;margin-bottom:16px;">${escHtml(fileObj.displayName)}</p>
+          <p style="font-size:.76rem;color:var(--muted);margin-bottom:18px;">
+            File saved to your Downloads folder.
+            On mobile? Tap <strong style="color:var(--accent);">Open File</strong> to open it directly.
+          </p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <button type="button" class="chunk-open-btn" style="padding:9px 20px;background:var(--accent-gradient);border:none;border-radius:10px;font:inherit;font-weight:700;font-size:.88rem;cursor:pointer;color:#000;">
+              ⇗ Open File
+            </button>
+            <button type="button" onclick="this.closest('.chunk-dl-overlay').remove()" style="padding:9px 20px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;font:inherit;font-weight:700;font-size:.88rem;cursor:pointer;color:var(--muted);">
+              ✕ Close
+            </button>
+          </div>
+        `;
+        const openBtn = box.querySelector('.chunk-open-btn');
+        if (openBtn) openBtn.addEventListener('click', () => window.open(result.blobUrl, '_blank', 'noopener,noreferrer'));
+      } catch(err) {
+        document.body.removeChild(overlay);
+        alert('Download failed: ' + err.message);
+      }
+    }
+
+    /* Show reassembly overlay then open blob URL.
+       On desktop: iframe preview modal.
+       On mobile: window.open so native apps can handle the file. */
+    async function openChunkedPreview(fileObj) {
+      const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      const action   = isMobile ? 'Loading File' : 'Preparing Preview';
+      const overlay  = _buildDlOverlay(fileObj.displayName, fileObj.chunkMeta?.totalChunks || '?', action);
+      document.body.appendChild(overlay);
+      const fill = overlay.querySelector('.chunk-dl-fill');
+      const pct  = overlay.querySelector('.chunk-dl-pct');
+      const box  = overlay.querySelector('.chunk-dl-box');
+      try {
+        const blobUrl = await DrDrive.getChunkedBlobUrl(fileObj, p => {
+          fill.style.width = p + '%';
+          pct.textContent  = p + '%';
+        });
+
+        if (isMobile) {
+          // Mobile: open blob in new tab — lets native apps (PDF viewer, etc.) handle it
+          document.body.removeChild(overlay);
+          const opened = window.open(blobUrl, '_blank');
+          if (opened) { try { opened.opener = null; } catch (_) {} }
+          if (!opened) {
+            // Pop-up blocked — show manual open button
+            document.body.appendChild(overlay);
+            box.innerHTML = `
+              <div style="font-size:2rem;margin-bottom:10px;">📂</div>
+              <h3>File Ready</h3>
+              <p style="word-break:break-word;margin-bottom:16px;">${escHtml(fileObj.displayName)}</p>
+              <div style="display:flex;gap:10px;justify-content:center;">
+                <a href="${escHtml(blobUrl)}" target="_blank" rel="noopener noreferrer" style="padding:9px 20px;background:var(--accent-gradient);border-radius:10px;font:inherit;font-weight:700;font-size:.88rem;color:#000;text-decoration:none;">⇗ Open File</a>
+                <button onclick="this.closest('.chunk-dl-overlay').remove()" style="padding:9px 20px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;font:inherit;font-weight:700;font-size:.88rem;cursor:pointer;color:var(--muted);">✕ Close</button>
+              </div>`;
+          }
+        } else {
+          // Desktop: show in iframe preview modal
+          document.body.removeChild(overlay);
+          const o = document.createElement('div');
+          o.id = 'previewOverlay';
+          o.style.cssText = 'position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,0.9);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:20px;';
+          o.innerHTML = `
+            <div style="width:100%;max-width:900px;height:85vh;background:var(--surface);border-radius:20px;border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column;">
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line);gap:10px;">
+                <span style="font-weight:700;font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(fileObj.displayName)}</span>
+                <div style="display:flex;gap:8px;flex-shrink:0;">
+                  <a href="${escHtml(blobUrl)}" target="_blank" rel="noopener noreferrer" style="padding:5px 12px;background:rgba(30,58,95,0.1);border:1px solid rgba(30,58,95,0.25);color:var(--accent);border-radius:8px;font:inherit;font-size:.8rem;font-weight:700;text-decoration:none;">⇗ Open</a>
+                  <button onclick="document.getElementById('previewOverlay').remove()" style="background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:#f87171;border-radius:8px;padding:5px 12px;cursor:pointer;font:inherit;font-weight:700;">✕ Close</button>
+                </div>
+              </div>
+              <iframe src="${blobUrl}" style="flex:1;border:none;background:#fff;"></iframe>
+            </div>`;
+          document.body.appendChild(o);
+        }
+      } catch(err) {
+        if (document.body.contains(overlay)) document.body.removeChild(overlay);
+        alert('Preview failed: ' + err.message);
+      }
+    }
+
+    function _buildDlOverlay(name, totalChunks, action = 'Downloading') {
+      const div = document.createElement('div');
+      div.className = 'chunk-dl-overlay';
+      div.innerHTML = `
+        <div class="chunk-dl-box">
+          <div style="font-size:2rem;margin-bottom:10px;">⚡</div>
+          <h3>${action} Large File</h3>
+          <p style="word-break:break-word;">${escHtml(name)}</p>
+          <p style="font-size:.76rem;color:var(--muted);margin-bottom:12px;">Reassembling ${totalChunks} chunk${totalChunks!==1?'s':''} into a single unified file…</p>
+          <div class="chunk-dl-bar"><div class="chunk-dl-fill"></div></div>
+          <div class="chunk-dl-pct">0%</div>
+        </div>`;
+      return div;
+    }
+
+    /* ═══════════════════════════════════════
+       DELETE MODAL
+    ═══════════════════════════════════════ */
+    function confirmDeleteFile(fileId, fileName, fileIdx) {
+      const fileObj = (window._currentFiles || [])[fileIdx];
+      pendingDelete = { type: 'file', path: fileId, fileObj };
+      document.getElementById('deleteItemName').textContent = `Delete file "${fileName}"? This cannot be undone.`;
+      document.getElementById('deleteModal').classList.add('show');
+    }
+    function confirmDeleteFolder(folderPath, folderName) {
+      pendingDelete = { type: 'folder', path: folderPath };
+      document.getElementById('deleteItemName').textContent = `Delete folder "${folderName}" and ALL files inside it? This cannot be undone.`;
+      document.getElementById('deleteModal').classList.add('show');
+    }
+    function closeDeleteModal() { pendingDelete = null; document.getElementById('deleteModal').classList.remove('show'); }
+
+    document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
+      if (!pendingDelete) return;
+      const item = pendingDelete;
+      closeDeleteModal();
+      try {
+        if (item.type === 'file') await DrDrive.deleteFile(item.path, item.fileObj);
+        else await DrDrive.deleteFolder(item.path);
+        loadCurrentPath();
+      } catch(err) { alert('Delete failed: ' + err.message); }
+    });
+
+    /* ═══════════════════════════════════════
+       MOVE FILE MODAL
+    ═══════════════════════════════════════ */
+    async function openMoveModal(fileId, fileName) {
+      moveState = { filePath: fileId, browsePath: currentPath };
+      document.getElementById('moveFileName').textContent = `Moving: "${fileName}"`;
+      document.getElementById('moveModal').classList.add('show');
+      await loadMoveFolders();
+    }
+    function closeMoveModal() { document.getElementById('moveModal').classList.remove('show'); moveState = { filePath: '', browsePath: '' }; }
+
+    function updateMoveDest() {
+      const parts = moveState.browsePath.split('/').filter(Boolean);
+      let label;
+      if (mode === 'class') label = parts.map((p, i) => i === 0 ? `Class ${selectedId}` : p).join(' › ');
+      else {
+        const ex = DrDrive.EXAMS.find(e => e.id === selectedId);
+        label = parts.map((p, i) => i === 0 ? `${ex?.icon||''} ${ex?.label||p}` : p).join(' › ');
+      }
+      document.getElementById('moveDestPath').textContent = label || '—';
+      // Disable "Go Up" when at root of selection
+      const rootPath = mode === 'class' ? `class-${selectedId}` : `exam-${selectedId}`;
+      document.getElementById('moveNavUp').disabled = (moveState.browsePath === rootPath);
+    }
+
+    async function loadMoveFolders() {
+      updateMoveDest();
+      const list = document.getElementById('moveFolderList');
+      list.innerHTML = '<div style="color:var(--muted-2);font-size:.8rem;grid-column:1/-1;padding:8px;">Loading…</div>';
+      try {
+        const { folders } = await DrDrive.listFolderContents(moveState.browsePath);
+        if (folders.length === 0) {
+          list.innerHTML = '<div style="color:var(--muted-2);font-size:.8rem;grid-column:1/-1;padding:8px;">No subfolders here.</div>';
+        } else {
+          list.innerHTML = folders.map(f => `
+            <button class="move-folder-btn" onclick="moveNavInto('${escAttr(moveState.browsePath + '/' + f.name)}')">
+              📂 ${escHtml(f.name)}
+            </button>
+          `).join('');
+        }
+      } catch(err) {
+        list.innerHTML = `<div style="color:#f87171;font-size:.8rem;grid-column:1/-1;padding:8px;">Error: ${escHtml(err.message)}</div>`;
+      }
+    }
+
+    function moveNavInto(path) { moveState.browsePath = path; loadMoveFolders(); }
+
+    function moveNavUp() {
+      const rootPath = mode === 'class' ? `class-${selectedId}` : `exam-${selectedId}`;
+      if (moveState.browsePath === rootPath) return;
+      const parts = moveState.browsePath.split('/');
+      parts.pop();
+      moveState.browsePath = parts.join('/');
+      if (!moveState.browsePath) moveState.browsePath = rootPath;
+      loadMoveFolders();
+    }
+
+    async function doMoveFile() {
+      if (!moveState.filePath) return;
+      const btn = document.querySelector('#moveModal .btn:last-child');
+      btn.textContent = 'Moving…'; btn.disabled = true;
+      try {
+        await DrDrive.moveFile(moveState.filePath, moveState.browsePath);
+        closeMoveModal();
+        loadCurrentPath();
+      } catch(err) { alert('Move failed: ' + err.message); }
+      finally { btn.textContent = '📦 Move Here'; btn.disabled = false; }
+    }
+
+    /* ═══════════════════════════════════════
+       PREVIEW
+    ═══════════════════════════════════════ */
+    function openPreview(fileId, fileName) {
+      const o = document.createElement('div');
+      o.id = 'previewOverlay';
+      o.style.cssText = 'position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,0.9);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:20px;';
+      o.innerHTML = `
+        <div style="width:100%;max-width:900px;height:85vh;background:var(--surface);border-radius:20px;border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column;">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line);">
+            <span style="font-weight:700;font-size:.92rem;">${escHtml(fileName)}</span>
+            <button onclick="document.getElementById('previewOverlay').remove()" style="background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:#f87171;border-radius:8px;padding:5px 12px;cursor:pointer;font:inherit;font-weight:700;">✕ Close</button>
+          </div>
+          <iframe src="${DrDrive.getPreviewUrl(fileId)}" style="flex:1;border:none;background:#fff;"></iframe>
+        </div>`;
+      document.body.appendChild(o);
+    }
+
+    /* ═══════════════════════════════════════
+       HELPERS
+    ═══════════════════════════════════════ */
+    function escHtml(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+    function escAttr(s) { return String(s).replace(/'/g,"\\'").replace(/"/g,'&quot;'); }
+
+    /* ── Init stats on load ── */
+    document.addEventListener('DOMContentLoaded', () => {
+      updateGlobalStats();
+      buildAllFilesChips();
+    });
+
+    /* ═══════════════════════════════════════
+       ALL-FILES DRAWER
+    ═══════════════════════════════════════ */
+    let afAllFiles    = [];   // full flat list
+    let afTypeFilter  = 'all';
+    let afCatFilter   = 'all';
+    let afLoaded      = false;
+
+    const AF_TYPE_MAP = {
+      pdf:   ['application/pdf'],
+      doc:   ['application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+      ppt:   ['application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation'],
+      xls:   ['application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
+      img:   ['image/jpeg','image/png','image/gif','image/webp'],
+      other: null   // computed as "not in above"
+    };
+    const AF_KNOWN_MIMES = Object.values(AF_TYPE_MAP).flat().filter(Boolean);
+
+    /* Build category chips (class-6…class-12 + each exam) */
+    function buildAllFilesChips() {
+      const catChips = document.getElementById('afCatChips');
+      // class chips
+      DrDrive.CLASSES.forEach(cls => {
+        const s = document.createElement('span');
+        s.className = 'af-chip';
+        s.dataset.cat = `class-${cls}`;
+        s.textContent = `🏫 Class ${cls}`;
+        catChips.appendChild(s);
+      });
+      // exam chips
+      DrDrive.EXAMS.forEach(ex => {
+        const s = document.createElement('span');
+        s.className = 'af-chip gold';
+        s.dataset.cat = `exam-${ex.id}`;
+        s.textContent = `${ex.icon} ${ex.label}`;
+        catChips.appendChild(s);
+      });
+
+      // Chip click handlers
+      document.getElementById('afTypeChips').addEventListener('click', e => {
+        const chip = e.target.closest('.af-chip');
+        if (!chip) return;
+        document.querySelectorAll('#afTypeChips .af-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        afTypeFilter = chip.dataset.type;
+        renderAllFiles();
+      });
+
+      document.getElementById('afCatChips').addEventListener('click', e => {
+        const chip = e.target.closest('.af-chip');
+        if (!chip) return;
+        document.querySelectorAll('#afCatChips .af-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        afCatFilter = chip.dataset.cat;
+        renderAllFiles();
+      });
+
+      document.getElementById('afSearch').addEventListener('input', renderAllFiles);
+    }
+
+    /* Open drawer — preset type filter based on which stat card was clicked */
+    async function openAllFiles(preset) {
+      document.getElementById('afOverlay').classList.add('open');
+      document.getElementById('afDrawer').classList.add('open');
+
+      // Set preset type chip
+      afTypeFilter = preset === 'pdf' ? 'pdf' : preset === 'other' ? 'other' : 'all';
+      afCatFilter  = 'all';
+      document.getElementById('afSearch').value = '';
+      document.querySelectorAll('#afTypeChips .af-chip').forEach(c =>
+        c.classList.toggle('active', c.dataset.type === afTypeFilter)
+      );
+      document.querySelectorAll('#afCatChips .af-chip').forEach(c =>
+        c.classList.toggle('active', c.dataset.cat === 'all')
+      );
+
+      if (!afLoaded) {
+        await reloadAllFiles();
+      } else {
+        renderAllFiles();
+      }
+    }
+
+    function closeAllFiles() {
+      document.getElementById('afOverlay').classList.remove('open');
+      document.getElementById('afDrawer').classList.remove('open');
+    }
+
+    async function reloadAllFiles() {
+      afLoaded = false;
+      document.getElementById('afLoading').style.display  = 'block';
+      document.getElementById('afSummary').style.display  = 'none';
+      document.getElementById('afTableWrap').style.display = 'none';
+      document.getElementById('afEmpty').style.display    = 'none';
+
+      try {
+        const { files } = await DrDrive.listFiles('');
+        afAllFiles = files;
+        afLoaded   = true;
+        document.getElementById('afLoading').style.display = 'none';
+        document.getElementById('afSummary').style.display = 'flex';
+        renderAllFiles();
+      } catch (err) {
+        document.getElementById('afLoading').style.display = 'none';
+        document.getElementById('afEmpty').style.display   = 'block';
+        document.getElementById('afEmpty').querySelector('h3').textContent = '⚠️ Error loading';
+        document.getElementById('afEmpty').querySelector('p').textContent  = err.message;
+      }
+    }
+
+    function renderAllFiles() {
+      const query   = (document.getElementById('afSearch').value || '').toLowerCase().trim();
+      const tbody   = document.getElementById('afTableBody');
+      const wrap    = document.getElementById('afTableWrap');
+      const emp     = document.getElementById('afEmpty');
+      const countEl = document.getElementById('afCount');
+
+      let filtered = afAllFiles.filter(f => {
+        // Search
+        if (query && !f.name.toLowerCase().includes(query)) return false;
+
+        // Type filter
+        if (afTypeFilter !== 'all') {
+          if (afTypeFilter === 'other') {
+            if (AF_KNOWN_MIMES.includes(f.mimeType)) return false;
+          } else {
+            const allowed = AF_TYPE_MAP[afTypeFilter] || [];
+            if (!allowed.includes(f.mimeType)) return false;
+          }
+        }
+
+        // Category filter
+        if (afCatFilter !== 'all') {
+          if (!f.path.startsWith(afCatFilter + '/')) return false;
+        }
+
+        return true;
+      });
+
+      countEl.textContent = `${filtered.length} file${filtered.length !== 1 ? 's' : ''}`;
+
+      if (filtered.length === 0) {
+        wrap.style.display = 'none';
+        emp.style.display  = 'block';
+        emp.querySelector('h3').textContent = 'No files match';
+        emp.querySelector('p').textContent  = 'Try changing the filters or search term.';
+        return;
+      }
+
+      emp.style.display  = 'none';
+      wrap.style.display = 'block';
+
+      // Store for index-based action handlers
+      window._afFiles = filtered;
+
+      tbody.innerHTML = filtered.map((f, idx) => {
+        const loc = afPathLabel(f.path);
+        return `
+          <tr>
+            <td title="${escAttr(f.name)}">
+              <div class="af-fname-cell">
+                <span style="flex-shrink:0;">${DrDrive.getIcon(f.mimeType)}</span>
+                <span class="af-fname-text">${escHtml(f.name)}</span>
+              </div>
+            </td>
+            <td style="color:var(--muted);font-size:.77rem;" title="${escAttr(loc)}">${escHtml(loc)}</td>
+            <td style="color:var(--muted);font-size:.78rem;">${DrDrive.formatSize(f.size)}</td>
+            <td style="color:var(--muted);font-size:.75rem;">${DrDrive.formatDate(f.createdTime)}</td>
+            <td>
+              <div style="display:flex;gap:3px;flex-wrap:nowrap;">
+                <button class="action-btn btn-view" title="View" onclick="afPreview(${idx})">👁</button>
+                <button class="action-btn btn-dl" title="Download" onclick="afDownload(${idx})">⬇</button>
+                <button class="action-btn btn-del" title="Delete" onclick="afDeleteFile(${idx},'${escAttr(f.name)}')">🗑</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /* Build a human-readable location label from a file's storage path */
+    function afPathLabel(path) {
+      const parts = path.split('/');
+      if (parts.length < 2) return path;
+      const root = parts[0];  // e.g. 'class-6' or 'exam-neet'
+      const folders = parts.slice(1, -1); // middle path segments (exclude filename)
+
+      let rootLabel;
+      if (root.startsWith('class-')) {
+        rootLabel = `Class ${root.replace('class-', '')}`;
+      } else if (root.startsWith('exam-')) {
+        const id = root.replace('exam-', '');
+        const ex = DrDrive.EXAMS.find(e => e.id === id);
+        rootLabel = ex ? `${ex.icon} ${ex.label}` : root.toUpperCase();
+      } else {
+        rootLabel = root;
+      }
+
+      return folders.length > 0
+        ? `${rootLabel} › ${folders.join(' › ')}`
+        : rootLabel;
+    }
+
+    /* Preview / Download directly from the drawer */
+    async function afPreview(idx) {
+      const f = (window._afFiles || [])[idx];
+      if (!f) return;
+      if (f.isChunked) {
+        await openChunkedPreview(f);
+      } else {
+        openPreview(f.id, f.name);
+      }
+    }
+
+    async function afDownload(idx) {
+      const f = (window._afFiles || [])[idx];
+      if (!f) return;
+      if (f.isChunked) {
+        await triggerChunkedDownload(f);
+      } else {
+        window.open(DrDrive.getDownloadUrl(f.id), '_blank', 'noopener,noreferrer');
+      }
+    }
+
+    /* Delete directly from the drawer */
+    function afDeleteFile(fileIdx, fileName) {
+      const fileObj = (window._afFiles || [])[fileIdx];
+      if (!fileObj) return;
+      pendingDelete = { type: 'file', path: fileObj.path, fileObj };
+      document.getElementById('deleteItemName').textContent = `Delete "${fileName}"? This cannot be undone.`;
+      document.getElementById('deleteModal').classList.add('show');
+      // Override confirm action to also refresh drawer
+      const origHandler = document.getElementById('confirmDeleteBtn')._afOverridden;
+      if (!origHandler) {
+        document.getElementById('confirmDeleteBtn')._afOverridden = true;
+        document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+          // Refresh drawer after delete if open
+          if (document.getElementById('afDrawer').classList.contains('open')) {
+            afLoaded = false;
+            setTimeout(reloadAllFiles, 400);
+          }
+        });
+      }
+    }
+
+    /* Keyboard: Escape closes drawer */
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        if (document.getElementById('afDrawer').classList.contains('open')) closeAllFiles();
+      }
+    });
+  </script>
+
+</body>
+</html>

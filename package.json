@@ -1,0 +1,10 @@
+{
+  "name": "dr-aimss-institute",
+  "version": "1.0.0",
+  "description": "Dr.AIMSS Educational Academy — Multi-role learning, materials, RAG AI assistant, tests, and admissions platform",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "python server.py"
+  }
+}
