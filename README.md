@@ -11,7 +11,8 @@ Built with static HTML/CSS/JS, **Supabase** (Auth, Postgres with Row Level Secur
 - **Public Site & Catalog** (`index.html`, `courses.html`, `lectures.html`, `cbse.html`, `matric.html`)
 - **Role-Based Auth** (`login.html`, `student-login.html`, `teacher-login.html`, `admin-login.html`) backed by Supabase Auth + server-side invite-code verification (`verify_registration_code` RPC)
 - **Admission & Digital ID Card** (`admission.html`, `id-card.html`) — ₹99 admission flow UI, unique ID generation, printable digital ID card
-- **Student Portal** (`student-dashboard.html`, `student-videos.html`, `study-materials.html`, `programming.html`, `mcq-store.html`, `mcq-test.html`, `ai-pdf-generator.html`, `ai-settings.html`)
+- **Student Portal** (`student-dashboard.html`, `student-videos.html`, `study-materials.html`, `programming.html`, `mcq-store.html`, `mcq-test.html`, `ai-question-paper.html`, `ai-pdf-generator.html`, `ai-settings.html`)
+- **AI Performance Analysis** (`assets/js/ai-performance.js`) — LLM-powered diagnosis, strengths, weak areas, 7-day study plan, teacher intervention tips, and admin cohort insights (with honest rule-based fallback if AI API is offline)
 - **Teacher & Admin Portals** (`command-center.html`, `teacher-progress.html`, `rag-upload.html`, `admin-dashboard.html`)
 - **Chunked File Storage** (`assets/js/drive.js`) — splits files larger than **2 MB** into `2 MB` chunks for reliable mobile uploads/downloads with magic-byte MIME detection (supports extensionless NCERT PDFs and large files up to Supabase bucket quota)
 - **RAG Knowledge Base & AI Assistant** (`assets/js/rag-engine.js`, `assets/js/rag-upload.js`, `assets/js/ai-resilience.js`) — full-text search indexed in Supabase Postgres, proxied through `/api/ai` and `/api/models`
@@ -91,7 +92,8 @@ Configure under **Vercel Dashboard → Project Settings → Environment Variable
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `NVIDIA_API_KEY` | Yes (for AI) | Server-side key used by `/api/ai` and `/api/models` |
+| `GEMINI_API_KEY` | Yes (recommended) | Primary server-side key for `/api/ai` and `/api/models` (auto-routes to `gemini-flash-lite-latest` with fallback) |
+| `NVIDIA_API_KEY` | Optional | Fallback server-side key used if `GEMINI_API_KEY` is not set |
 | `PORT` | Local only | Optional port override for `server.py` (default `5000`) |
 
 Without `NVIDIA_API_KEY`, `/api/ai` and `/api/models` intentionally fail closed with HTTP `503`.
