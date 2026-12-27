@@ -47,9 +47,16 @@ GEMINI_MODELS_URL = 'https://generativelanguage.googleapis.com/v1beta/models'
 GEMINI_FALLBACK_MODELS = [
     'gemini-flash-lite-latest',
     'gemini-3.5-flash-lite',
-    'gemini-3.8-flash',
     'gemini-flash-latest',
 ]
+
+
+def _clean_env_key(raw, var_name=''):
+    k = str(raw or '').strip().strip('"').strip("'").strip()
+    if var_name and k.startswith(var_name + '='):
+        k = k[len(var_name) + 1:].strip()
+    k = k.strip('"').strip("'").strip()
+    return ''.join(k.split())
 NVIDIA_CHAT_URL = 'https://integrate.api.nvidia.com/v1/chat/completions'
 NVIDIA_MODELS_URL = 'https://integrate.api.nvidia.com/v1/models'
 
@@ -115,6 +122,7 @@ class AIMSSRequestHandler(http.server.SimpleHTTPRequestHandler):
         ]
         max_tokens = min(max(int(payload.get('max_tokens') or 1024), 1), 8192)
         last_status = 502
+        last_reason = ''
 
         for model_name in candidates:
             body_obj = {
@@ -139,13 +147,22 @@ class AIMSSRequestHandler(http.server.SimpleHTTPRequestHandler):
                     return resp.status, resp.read()
             except urllib.error.HTTPError as e:
                 last_status = e.code
+                try:
+                    raw_err = e.read().decode('utf-8', 'replace')
+                    parsed = json.loads(raw_err)
+                    msg = parsed[0].get('error', {}).get('message', '') if isinstance(parsed, list) else parsed.get('error', {}).get('message', '')
+                    if msg:
+                        last_reason = str(msg).replace(gemini_key, '[REDACTED]')[:180]
+                except Exception:
+                    pass
                 if e.code in (404, 429, 500, 502, 503, 504):
                     continue
                 break
             except Exception:
                 continue
 
-        return 502, json.dumps({'error': f'Upstream Gemini service returned HTTP {last_status}'}).encode('utf-8')
+        suffix = f' ({last_reason})' if last_reason else ''
+        return 502, json.dumps({'error': f'Upstream Gemini service returned HTTP {last_status}{suffix}'}).encode('utf-8')
 
     def do_GET(self):
         path = urlparse(self.path).path
@@ -153,8 +170,8 @@ class AIMSSRequestHandler(http.server.SimpleHTTPRequestHandler):
             try:
                 client_auth = self.headers.get('Authorization', '').strip()
                 has_custom_key = client_auth.startswith('Bearer nvapi-') and 20 < len(client_auth) < 256
-                gemini_key = os.environ.get('GEMINI_API_KEY', '').strip()
-                nvidia_key = os.environ.get('NVIDIA_API_KEY', '').strip()
+                gemini_key = _clean_env_key(os.environ.get('GEMINI_API_KEY', ''), 'GEMINI_API_KEY')
+                nvidia_key = _clean_env_key(os.environ.get('NVIDIA_API_KEY', ''), 'NVIDIA_API_KEY')
 
                 if not has_custom_key and gemini_key:
                     req = urllib.request.Request(f'{GEMINI_MODELS_URL}?key={gemini_key}', method='GET')
@@ -216,8 +233,8 @@ class AIMSSRequestHandler(http.server.SimpleHTTPRequestHandler):
 
                 client_auth = self.headers.get('Authorization', '').strip()
                 has_custom_key = client_auth.startswith('Bearer nvapi-') and 20 < len(client_auth) < 256
-                gemini_key = os.environ.get('GEMINI_API_KEY', '').strip()
-                nvidia_key = os.environ.get('NVIDIA_API_KEY', '').strip()
+                gemini_key = _clean_env_key(os.environ.get('GEMINI_API_KEY', ''), 'GEMINI_API_KEY')
+                nvidia_key = _clean_env_key(os.environ.get('NVIDIA_API_KEY', ''), 'NVIDIA_API_KEY')
 
                 if not has_custom_key and gemini_key:
                     status_code, resp_bytes = self._call_gemini_chat(gemini_key, payload)

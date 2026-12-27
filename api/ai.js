@@ -4,9 +4,16 @@ const GEMINI_CHAT_URL = 'https://generativelanguage.googleapis.com/v1beta/openai
 const GEMINI_FALLBACK_MODELS = [
   'gemini-flash-lite-latest',
   'gemini-3.5-flash-lite',
-  'gemini-3.8-flash',
   'gemini-flash-latest'
 ];
+
+function cleanEnvKey(raw, varName) {
+  let k = String(raw || '').trim().replace(/^["']+|["']+$/g, '').trim();
+  if (varName && k.startsWith(varName + '=')) {
+    k = k.slice(varName.length + 1).trim();
+  }
+  return k.replace(/^["']+|["']+$/g, '').replace(/\s+/g, '');
+}
 
 async function callGemini(geminiKey, reqModel, messages, maxTokens, temperature) {
   const candidates = [];
@@ -18,6 +25,7 @@ async function callGemini(geminiKey, reqModel, messages, maxTokens, temperature)
   }
 
   let lastStatus = 502;
+  let lastReason = '';
   for (const model of candidates) {
     const payload = { model, messages, max_tokens: maxTokens, stream: false };
     if (typeof temperature === 'number' && Number.isFinite(temperature)) {
@@ -36,6 +44,12 @@ async function callGemini(geminiKey, reqModel, messages, maxTokens, temperature)
         return { ok: true, status: 200, data: await response.json() };
       }
       lastStatus = response.status;
+      try {
+        const rawErr = await response.text();
+        const parsedErr = JSON.parse(rawErr);
+        const msg = Array.isArray(parsedErr) ? parsedErr[0]?.error?.message : parsedErr?.error?.message;
+        if (msg) lastReason = String(msg).replaceAll(geminiKey, '[REDACTED]').slice(0, 180);
+      } catch (_) {}
       if ([404, 429, 500, 502, 503, 504].includes(response.status)) {
         continue;
       }
@@ -44,7 +58,8 @@ async function callGemini(geminiKey, reqModel, messages, maxTokens, temperature)
       continue;
     }
   }
-  return { ok: false, status: 502, error: `Upstream Gemini service returned HTTP ${lastStatus}` };
+  const suffix = lastReason ? ` (${lastReason})` : '';
+  return { ok: false, status: 502, error: `Upstream Gemini service returned HTTP ${lastStatus}${suffix}` };
 }
 
 export default async function handler(req, res) {
@@ -77,8 +92,8 @@ export default async function handler(req, res) {
     const maxTokens = Math.min(Math.max(Number(body.max_tokens) || 1024, 1), MAX_TOKENS_CAP);
     const temperature = typeof body.temperature === 'number' && Number.isFinite(body.temperature) ? body.temperature : undefined;
 
-    const geminiKey = (process.env.GEMINI_API_KEY || '').trim();
-    const nvidiaKey = (process.env.NVIDIA_API_KEY || '').trim();
+    const geminiKey = cleanEnvKey(process.env.GEMINI_API_KEY, 'GEMINI_API_KEY');
+    const nvidiaKey = cleanEnvKey(process.env.NVIDIA_API_KEY, 'NVIDIA_API_KEY');
 
     if (!hasCustomKey && geminiKey) {
       const result = await callGemini(geminiKey, reqModel, messages, maxTokens, temperature);

@@ -15,8 +15,13 @@ export default async function handler(req, res) {
       authHeader.length > 20 &&
       authHeader.length < 256;
 
-    const geminiKey = (process.env.GEMINI_API_KEY || '').trim();
-    const nvidiaKey = (process.env.NVIDIA_API_KEY || '').trim();
+    const cleanEnvKey = (raw, varName) => {
+      let k = String(raw || '').trim().replace(/^["']+|["']+$/g, '').trim();
+      if (varName && k.startsWith(varName + '=')) k = k.slice(varName.length + 1).trim();
+      return k.replace(/^["']+|["']+$/g, '').replace(/\s+/g, '');
+    };
+    const geminiKey = cleanEnvKey(process.env.GEMINI_API_KEY, 'GEMINI_API_KEY');
+    const nvidiaKey = cleanEnvKey(process.env.NVIDIA_API_KEY, 'NVIDIA_API_KEY');
 
     if (!hasCustomKey && geminiKey) {
       const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(geminiKey)}`, {
