@@ -113,6 +113,13 @@ export default async function handler(req, res) {
     });
 
     if (!response.ok) {
+      // If a stale/revoked client custom key failed and server Gemini key is configured, auto-fallback to Gemini.
+      if (hasCustomKey && geminiKey) {
+        const fb = await callGemini(geminiKey, reqModel, messages, maxTokens, temperature);
+        if (fb.ok) {
+          return res.status(200).json(fb.data);
+        }
+      }
       return res.status(502).json({ error: `Upstream AI service returned HTTP ${response.status}` });
     }
 

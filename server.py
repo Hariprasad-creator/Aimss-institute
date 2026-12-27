@@ -244,6 +244,10 @@ class AIMSSRequestHandler(http.server.SimpleHTTPRequestHandler):
                 with urllib.request.urlopen(req, timeout=120) as response:
                     self._send_json(response.status, response.read())
             except urllib.error.HTTPError as e:
+                if has_custom_key and gemini_key:
+                    status_code, resp_bytes = self._call_gemini_chat(gemini_key, payload)
+                    self._send_json(status_code, resp_bytes)
+                    return
                 self._send_json(502, {'error': f'Upstream AI service returned HTTP {e.code}'})
             except Exception:
                 self._send_json(500, {'error': 'Unexpected AI proxy error'})

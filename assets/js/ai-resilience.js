@@ -264,6 +264,9 @@ function getSelectedModel(providerId) {
   return (val && val.trim()) ? val.trim() : NVIDIA_MODEL;
 }
 
+let _lastAIError = '';
+window.getLastAIError = () => _lastAIError;
+
 async function _callNvidiaEndpoint(providerId, messages, maxTokens) {
   const customKey = (localStorage.getItem('aimss-custom-nvidia-key') || '').trim();
   const hasCustomKey = customKey.startsWith('nvapi-') && customKey.length > 20;
@@ -305,7 +308,7 @@ async function _callNvidiaEndpoint(providerId, messages, maxTokens) {
     authHeaders['Authorization'] = `Bearer ${customKey}`;
   }
 
-  const endpoints = hasCustomKey ? [() => '/api/ai', (u) => u] : CORS_PROXIES;
+  const endpoints = CORS_PROXIES;
 
   const result = await withRetry(async (attempt) => {
     for (const proxyFn of endpoints) {
@@ -320,12 +323,19 @@ async function _callNvidiaEndpoint(providerId, messages, maxTokens) {
           body:    payload,
           signal:  ctrl.signal
         });
+
+        // If a stale custom key failed (401/403/502), retry via server-managed key without Authorization header.
+        if (hasCustomKey && (res.status === 401 || res.status === 403 || res.status === 502)) {
+          res = await fetch(url, {
+            method:  'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body:    payload,
+            signal:  ctrl.signal
+          });
+        }
         
         // 400 Bad Request: Model might reject specific parameters or 'system' roles
         if (res.status === 400) {
-          // Merge system + user messages into a single user message so models
-          // like Kimi k2.6 that don't support the 'system' role don't get confused
-          // by two consecutive 'user' messages and answer the instructions instead.
           const systemMsg = messages.find(m => m.role === 'system');
           const userMsg   = messages.find(m => m.role === 'user');
           let mergedMessages;
@@ -344,7 +354,7 @@ async function _callNvidiaEndpoint(providerId, messages, maxTokens) {
           });
           res = await fetch(url, {
             method:  'POST',
-            headers: authHeaders,
+            headers: { 'Content-Type': 'application/json' },
             body:    fallbackPayload,
             signal:  ctrl.signal
           });
@@ -352,16 +362,32 @@ async function _callNvidiaEndpoint(providerId, messages, maxTokens) {
         
         clearTimeout(tid);
 
+        // Fail fast if server reports missing API key (503) instead of hanging on retries
+        if (res.status === 503) {
+          let errJson = null;
+          try { errJson = await res.json(); } catch (_) {}
+          _lastAIError = errJson?.error || 'AI service key is not configured on the server.';
+          console.error('[AIMSS] Server AI unavailable (503):', _lastAIError);
+          return '__FATAL_503__';
+        }
+
         // 429 or 5xx — trigger backoff retry
         if (res.status === 429 || res.status >= 500) {
-          console.warn(`[AIMSS] ${providerId} → HTTP ${res.status} via proxy (attempt ${attempt + 1})`);
+          let errMsg = `HTTP ${res.status}`;
+          try { const ej = await res.json(); if (ej?.error) errMsg = ej.error; } catch (_) {}
+          _lastAIError = errMsg;
+          console.warn(`[AIMSS] ${providerId} → ${errMsg} via proxy (attempt ${attempt + 1})`);
           return null; // withRetry will back off and retry
         }
-        if (!res.ok) continue; // 4xx other — try next proxy
+        if (!res.ok) {
+          _lastAIError = `HTTP ${res.status}`;
+          continue;
+        }
 
         const data    = await res.json();
         const content = data.choices?.[0]?.message?.content;
         if (content && content.trim()) {
+          _lastAIError = '';
           breaker.recordSuccess();
           HealthMonitor.recordSuccess(providerId);
           
@@ -372,6 +398,7 @@ async function _callNvidiaEndpoint(providerId, messages, maxTokens) {
           return content.trim();
         }
       } catch (err) {
+        _lastAIError = err?.name === 'AbortError' ? 'AI request timed out.' : (err?.message || 'Network error calling /api/ai.');
         if (err.name === 'AbortError') {
           console.warn(`[AIMSS] ${providerId} timeout via proxy`);
         }
@@ -381,9 +408,10 @@ async function _callNvidiaEndpoint(providerId, messages, maxTokens) {
     return null; // all proxies exhausted this attempt
   }, { maxAttempts: 3 });
 
-  if (!result) {
+  if (!result || result === '__FATAL_503__') {
     breaker.recordFailure();
-    HealthMonitor.recordFailure(providerId, new Error('All proxies + retries exhausted'));
+    HealthMonitor.recordFailure(providerId, new Error(_lastAIError || 'All proxies + retries exhausted'));
+    return null;
   }
   return result;
 }

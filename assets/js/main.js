@@ -1052,7 +1052,8 @@ Requirements:
       thinking.remove();
 
       if (!result) {
-        addText('AI unavailable right now. Try again.', 'bot');
+        const reason = typeof window.getLastAIError === 'function' ? window.getLastAIError() : '';
+        addText(reason ? `AI unavailable: ${reason}` : 'AI unavailable right now. Try again.', 'bot');
         setStatus('❌ Failed');
       } else {
         const prov = AI_PROVIDERS[result.usedProvider];

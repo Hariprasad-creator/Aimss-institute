@@ -544,7 +544,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="assets/js/supabase-auth.js?v=2"></script>
-  <script src="assets/js/ai-resilience.js?v=10"></script>
+  <script src="assets/js/ai-resilience.js?v=11"></script>
   <script src="assets/js/rag-engine.js?v=1"></script>
   <script>
     (function () {
@@ -1029,7 +1029,8 @@ Keep options array empty [] for Section B and Section C.`;
           ], 2800);
 
           if (!res || !res.text) {
-            throw new Error('AI service is currently unavailable. Configure NVIDIA_API_KEY in Vercel or add a custom key in AI Settings.');
+            const reason = typeof window.getLastAIError === 'function' ? window.getLastAIError() : '';
+            throw new Error(reason || 'AI service is currently unavailable. Configure GEMINI_API_KEY in Vercel (or local .env for localhost) and retry.');
           }
 
           const parsed = extractJsonObject(res.text);
