@@ -1,3 +1,4 @@
+import base64
 import datetime
 import hashlib
 import hmac
@@ -65,6 +66,14 @@ def _clean_env_key(raw, var_name=''):
         k = k[len(var_name) + 1:].strip()
     k = k.strip('"').strip("'").strip()
     return ''.join(k.split())
+
+
+def _razorpay_keys():
+    key_id = os.environ.get('RAZORPAY_KEY_ID', '').strip()
+    key_secret = os.environ.get('RAZORPAY_KEY_SECRET', '').strip()
+    if not (key_id and key_secret):
+        return None
+    return key_id, key_secret
 
 
 def _r2_config():
@@ -450,6 +459,11 @@ class AIMSSRequestHandler(http.server.SimpleHTTPRequestHandler):
             self._handle_r2_get(path[len('/api/r2'):], parse_qs(parsed.query))
             return
 
+        if path == '/api/razorpay/config':
+            keys = _razorpay_keys()
+            self._send_json(200, {'configured': bool(keys), 'keyId': keys[0] if keys else None})
+            return
+
         if path == '/api/models':
             try:
                 client_auth = self.headers.get('Authorization', '').strip()
@@ -555,6 +569,84 @@ class AIMSSRequestHandler(http.server.SimpleHTTPRequestHandler):
                 self._send_json(502, {'error': f'R2 upstream error (HTTP {e.code})'})
             except Exception as e:
                 self._send_json(500, {'error': f'R2 error: {e}'})
+            return
+
+        if path == '/api/razorpay/create-order':
+            keys = _razorpay_keys()
+            if not keys:
+                self._send_json(503, {'error': 'Razorpay keys are not configured in .env'})
+                return
+            try:
+                length = int(self.headers.get('Content-Length', 0))
+                body = json.loads(self.rfile.read(length).decode('utf-8')) if length > 0 else {}
+                amount_inr = float(body.get('amountInr') or 0)
+                if amount_inr <= 0 or amount_inr > 500000:
+                    self._send_json(400, {'error': 'Invalid payment amount.'})
+                    return
+                amount_paise = int(round(amount_inr * 100))
+                receipt = f'rcpt_{int(datetime.datetime.now().timestamp())}'[:40]
+                notes = {}
+                if isinstance(body.get('metadata'), dict):
+                    for k, v in list(body['metadata'].items())[:10]:
+                        notes[str(k)[:40]] = str(v or '')[:200]
+                auth_b64 = base64.b64encode(f'{keys[0]}:{keys[1]}'.encode('utf-8')).decode('ascii')
+                req = urllib.request.Request(
+                    'https://api.razorpay.com/v1/orders',
+                    data=json.dumps({
+                        'amount': amount_paise,
+                        'currency': 'INR',
+                        'receipt': receipt,
+                        'notes': notes,
+                    }).encode('utf-8'),
+                    headers={
+                        'Content-Type': 'application/json',
+                        'Authorization': f'Basic {auth_b64}',
+                    },
+                    method='POST',
+                )
+                with urllib.request.urlopen(req, timeout=20) as resp:
+                    order = json.loads(resp.read().decode('utf-8'))
+                self._send_json(200, {
+                    'orderId': order['id'],
+                    'amount': order['amount'],
+                    'currency': order.get('currency', 'INR'),
+                    'keyId': keys[0],
+                })
+            except urllib.error.HTTPError as e:
+                self._send_json(502, {'error': f'Razorpay order error (HTTP {e.code})'})
+            except Exception as e:
+                self._send_json(500, {'error': f'Razorpay order error: {e}'})
+            return
+
+        if path == '/api/razorpay/verify':
+            keys = _razorpay_keys()
+            if not keys:
+                self._send_json(503, {'error': 'Razorpay keys are not configured in .env'})
+                return
+            try:
+                length = int(self.headers.get('Content-Length', 0))
+                body = json.loads(self.rfile.read(length).decode('utf-8')) if length > 0 else {}
+                order_id = str(body.get('razorpay_order_id') or '').strip()
+                payment_id = str(body.get('razorpay_payment_id') or '').strip()
+                signature = str(body.get('razorpay_signature') or '').strip()
+                if not (order_id and payment_id and signature):
+                    self._send_json(400, {'verified': False, 'error': 'Missing Razorpay verification fields.'})
+                    return
+                expected = hmac.new(
+                    keys[1].encode('utf-8'),
+                    f'{order_id}|{payment_id}'.encode('utf-8'),
+                    hashlib.sha256,
+                ).hexdigest()
+                if not hmac.compare_digest(signature, expected):
+                    self._send_json(400, {'verified': False, 'error': 'Invalid payment signature.'})
+                    return
+                self._send_json(200, {
+                    'verified': True,
+                    'razorpay_order_id': order_id,
+                    'razorpay_payment_id': payment_id,
+                })
+            except Exception as e:
+                self._send_json(500, {'verified': False, 'error': f'Verification error: {e}'})
             return
 
         if path == '/api/ai':
