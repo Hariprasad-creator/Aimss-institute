@@ -10,11 +10,20 @@ function getRazorpayKeys() {
   return { keyId, keySecret };
 }
 
-async function readJsonBody(req) {
-  if (req.body && typeof req.body === 'object') return req.body;
+export const config = { api: { bodyParser: false } };
+
+async function readRawBody(req) {
+  if (Buffer.isBuffer(req.body)) return req.body;
+  if (typeof req.body === 'string') return Buffer.from(req.body, 'utf8');
   const chunks = [];
   for await (const c of req) chunks.push(c);
-  const raw = Buffer.concat(chunks).toString('utf8');
+  if (chunks.length > 0) return Buffer.concat(chunks);
+  if (req.body && typeof req.body === 'object') return Buffer.from(JSON.stringify(req.body), 'utf8');
+  return Buffer.alloc(0);
+}
+
+async function readJsonBody(req) {
+  const raw = (await readRawBody(req)).toString('utf8');
   return raw ? JSON.parse(raw) : {};
 }
 
@@ -28,6 +37,39 @@ export default async function handler(req, res) {
       configured: Boolean(keys),
       keyId: keys ? keys.keyId : null,
     });
+  }
+
+  if (req.method === 'POST' && route === '/webhook') {
+    const webhookSecret = (process.env.RAZORPAY_WEBHOOK_SECRET || '').trim();
+    if (!webhookSecret) {
+      return res.status(503).json({ error: 'RAZORPAY_WEBHOOK_SECRET is not configured.' });
+    }
+    try {
+      const rawBuf = await readRawBody(req);
+      const signature = String(req.headers['x-razorpay-signature'] || '').trim();
+      if (!signature) {
+        return res.status(400).json({ error: 'Missing X-Razorpay-Signature header.' });
+      }
+      const expected = crypto
+        .createHmac('sha256', webhookSecret)
+        .update(rawBuf)
+        .digest('hex');
+      const sigBuf = Buffer.from(signature, 'utf8');
+      const expBuf = Buffer.from(expected, 'utf8');
+      if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+        return res.status(400).json({ error: 'Invalid webhook signature.' });
+      }
+      const event = JSON.parse(rawBuf.toString('utf8') || '{}');
+      const payEntity = event?.payload?.payment?.entity || {};
+      return res.status(200).json({
+        received: true,
+        event: event?.event || 'unknown',
+        paymentId: payEntity.id || null,
+        orderId: payEntity.order_id || null,
+      });
+    } catch {
+      return res.status(400).json({ error: 'Invalid webhook payload.' });
+    }
   }
 
   if (!keys) {
